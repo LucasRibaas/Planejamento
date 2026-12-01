@@ -503,7 +503,11 @@ const colorOf = s => {
 
 /* ═══════════════ Estado ═══════════════ */
 let marks = new Set();
-try { marks = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || '[]')); } catch (e) { /* sem storage */ }
+try {
+  const salvo = localStorage.getItem(STORE_KEY);
+  // primeira abertura (nada salvo): usa a seleção inicial embutida pelo build, se houver
+  marks = new Set(salvo === null ? (D.selecao_inicial || []) : JSON.parse(salvo));
+} catch (e) { marks = new Set(D.selecao_inicial || []); }
 const saveMarks = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify([...marks])); } catch (e) { /* ignora */ } };
 const markedCount = () => S.reduce((n, s) => n + (marks.has(s.id) ? 1 : 0), 0);
 

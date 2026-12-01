@@ -1,0 +1,286 @@
+{
+  "versao": 1,
+  "fonte": "a6ba8178-Atividades_2026-12-01.xlsx",
+  "marcados": [
+    {
+      "id": "26fc04870e",
+      "ativo": "FPSO Frade",
+      "unidade": "FPSO Frade",
+      "coordenacao": "NAV - Naval",
+      "escopo": "SUBSTITUIÇÃO DOS BOOGIES DO TURRET"
+    },
+    {
+      "id": "77d1c9f23e",
+      "ativo": "FPSO Frade",
+      "unidade": "FPSO Frade",
+      "coordenacao": "Projetos",
+      "escopo": "Guincho de Pull In + Reforma do Turret"
+    },
+    {
+      "id": "d2ea14e8d3",
+      "ativo": "FPSO Frade",
+      "unidade": "FPSO Frade",
+      "coordenacao": "NAV - Naval",
+      "escopo": "SPARE PARTS RECONDICIONAMENTO DOS BOOGIES"
+    },
+    {
+      "id": "3f131e9245",
+      "ativo": "FPSO Frade",
+      "unidade": "FPSO Frade",
+      "coordenacao": "Catering",
+      "escopo": "Time de Hotelaria"
+    },
+    {
+      "id": "7cd7bed735",
+      "ativo": "FPSO Frade",
+      "unidade": "FPSO Frade",
+      "coordenacao": "Projetos",
+      "escopo": "Injeção de Água"
+    },
+    {
+      "id": "9492502e28",
+      "ativo": "FPSO Frade",
+      "unidade": "FPSO Frade",
+      "coordenacao": "CON - Construção",
+      "escopo": "Construção"
+    },
+    {
+      "id": "9b1eb1f8c2",
+      "ativo": "FPSO Frade",
+      "unidade": "FPSO Frade",
+      "coordenacao": "CON - Construção",
+      "escopo": "Campanha de Preservação de Costado - Pintura"
+    },
+    {
+      "id": "7645aae025",
+      "ativo": "FPSO Frade",
+      "unidade": "FPSO Frade",
+      "coordenacao": "ADM - Administrativo",
+      "escopo": "Reforma do Casario - Acomodação"
+    },
+    {
+      "id": "46399dc2d9",
+      "ativo": "FPSO Frade",
+      "unidade": "FPSO Frade",
+      "coordenacao": "CON - Construção",
+      "escopo": "Gfl 4"
+    },
+    {
+      "id": "05eab301ac",
+      "ativo": "FPSO Frade",
+      "unidade": "FPSO Frade",
+      "coordenacao": "Projetos",
+      "escopo": "Wahoo Fase 4"
+    },
+    {
+      "id": "7db2301bf2",
+      "ativo": "FPSO Forte",
+      "unidade": "FPSO Forte",
+      "coordenacao": "TA - Parada Programada",
+      "escopo": "UMS - AFRETAMENTO"
+    },
+    {
+      "id": "b7825befd7",
+      "ativo": "FPSO Forte",
+      "unidade": "FPSO Forte",
+      "coordenacao": "TA - Parada Programada",
+      "escopo": "[TA] Materiais para baixa M5"
+    },
+    {
+      "id": "5d972ca8a9",
+      "ativo": "FPSO Forte",
+      "unidade": "FPSO Forte",
+      "coordenacao": "CON - Construção",
+      "escopo": "UMS - Time de Construção - Instalações (Fabr, Const e Mont Offshore)"
+    },
+    {
+      "id": "1522ffd323",
+      "ativo": "FPSO Forte",
+      "unidade": "FPSO Forte",
+      "coordenacao": "MNT – Manutenção",
+      "escopo": "REVITALIZAÇÃO TG-B"
+    },
+    {
+      "id": "4c5fb1f5c7",
+      "ativo": "FPSO Forte",
+      "unidade": "FPSO Forte",
+      "coordenacao": "Projetos",
+      "escopo": "Sistema de CO2 - P01, P05 e P09"
+    },
+    {
+      "id": "b86a9f9f91",
+      "ativo": "FPSO Forte",
+      "unidade": "FPSO Forte",
+      "coordenacao": "CON - Construção",
+      "escopo": "UMS - Time de Construção - Pintura"
+    },
+    {
+      "id": "d5067e2100",
+      "ativo": "FPSO Forte",
+      "unidade": "FPSO Forte",
+      "coordenacao": "MNT – Manutenção",
+      "escopo": "Manutenção Preventiva OverHaul (L3) na TG-C"
+    },
+    {
+      "id": "d90ab87802",
+      "ativo": "FPSO Forte",
+      "unidade": "FPSO Forte",
+      "coordenacao": "NAV - Naval",
+      "escopo": "Campanha de Tanques UMS"
+    },
+    {
+      "id": "5ddc0aaa39",
+      "ativo": "FPSO Forte",
+      "unidade": "FPSO Forte",
+      "coordenacao": "Grandes Manutenções",
+      "escopo": "OVERHAUL HAWSER WINCH"
+    },
+    {
+      "id": "e9a85eb7c6",
+      "ativo": "FPSO Forte",
+      "unidade": "FPSO Forte",
+      "coordenacao": "CON - Construção",
+      "escopo": "Time de Construção - Instalações (Fabrc, Const e Mont Offshore)"
+    },
+    {
+      "id": "443561eb6e",
+      "ativo": "Peregrino",
+      "unidade": "FPSO Peregrino",
+      "coordenacao": "PLN - Planejamento",
+      "escopo": "Fixo - PRIO + OSM"
+    },
+    {
+      "id": "35ebdd6aa7",
+      "ativo": "Peregrino",
+      "unidade": "Peregrino A",
+      "coordenacao": "PLN - Planejamento",
+      "escopo": "Fixo - PRIO + OSM"
+    },
+    {
+      "id": "1a6052f76a",
+      "ativo": "Peregrino",
+      "unidade": "Peregrino C",
+      "coordenacao": "ADM - Administrativo",
+      "escopo": "TIME FIXO PRIO"
+    },
+    {
+      "id": "30b0772d97",
+      "ativo": "Peregrino",
+      "unidade": "Peregrino B",
+      "coordenacao": "Catering",
+      "escopo": "TIME FIXO PRIO"
+    },
+    {
+      "id": "9857a29bf4",
+      "ativo": "Peregrino",
+      "unidade": "FPSO Peregrino",
+      "coordenacao": "CON - Construção",
+      "escopo": "TA: Substituição/ Reparo da linha de Offloading"
+    },
+    {
+      "id": "9f2bdd7ce8",
+      "ativo": "Peregrino",
+      "unidade": "Peregrino C",
+      "coordenacao": "Catering",
+      "escopo": "TIME FIXO OSM"
+    },
+    {
+      "id": "2b536405be",
+      "ativo": "Peregrino",
+      "unidade": "Peregrino A",
+      "coordenacao": "Projetos",
+      "escopo": "Novos VFDs"
+    },
+    {
+      "id": "0d5f363799",
+      "ativo": "Peregrino",
+      "unidade": "Peregrino C",
+      "coordenacao": "Catering",
+      "escopo": "TIME FIXO SODEXO"
+    },
+    {
+      "id": "4b3a0ba8fe",
+      "ativo": "Peregrino",
+      "unidade": "Peregrino C",
+      "coordenacao": "Projetos",
+      "escopo": "Novos VSDs"
+    },
+    {
+      "id": "471c8aa1ef",
+      "ativo": "Peregrino",
+      "unidade": "FPSO Peregrino",
+      "coordenacao": "CON - Construção",
+      "escopo": "Time de Construção - Instalações (Fabric, Constr e Mont.)"
+    },
+    {
+      "id": "b35a834a7f",
+      "ativo": "Cluster TBMT",
+      "unidade": "FPSO Bravo",
+      "coordenacao": "MNT – Manutenção",
+      "escopo": "L3 GTG B + MANUTENÇÃO GERADOR 25KH GTG B"
+    },
+    {
+      "id": "9da387732c",
+      "ativo": "Cluster TBMT",
+      "unidade": "FPSO Bravo",
+      "coordenacao": "MNT – Manutenção",
+      "escopo": "OPERAÇÃO USINA AGGREKO"
+    },
+    {
+      "id": "01bd7243d8",
+      "ativo": "Cluster TBMT",
+      "unidade": "FPSO Bravo",
+      "coordenacao": "CON - Construção",
+      "escopo": "M5 - Time de Construção - Instalações (Fabric, Constr e Mont.)"
+    },
+    {
+      "id": "745ea914e0",
+      "ativo": "Cluster TBMT",
+      "unidade": "FPSO Bravo",
+      "coordenacao": "MNT – Manutenção",
+      "escopo": "Baixa de Material Mecânico"
+    },
+    {
+      "id": "ee1b68195b",
+      "ativo": "Cluster TBMT",
+      "unidade": "FPSO Bravo",
+      "coordenacao": "NAV - Naval",
+      "escopo": "Mergulho - Tamponamento da caixa de mar"
+    },
+    {
+      "id": "faa30e681a",
+      "ativo": "Cluster TBMT",
+      "unidade": "FPSO Bravo",
+      "coordenacao": "CON - Construção",
+      "escopo": "Sistema de Dilúvio (FW e FF) - Troca de Tubulações"
+    },
+    {
+      "id": "8cf20d6855",
+      "ativo": "Cluster TBMT",
+      "unidade": "Polvo A",
+      "coordenacao": "MNT – Manutenção",
+      "escopo": "Baixa de Material Mecânico"
+    },
+    {
+      "id": "31646c8caf",
+      "ativo": "Cluster TBMT",
+      "unidade": "FPSO Bravo",
+      "coordenacao": "NAV - Naval",
+      "escopo": "UWILD - Casco e Amarra rasa"
+    },
+    {
+      "id": "4237b8ead5",
+      "ativo": "Cluster TBMT",
+      "unidade": "FPSO Bravo",
+      "coordenacao": "CON - Construção",
+      "escopo": "M5 - Time de Construção - Pintura"
+    },
+    {
+      "id": "3335911cf5",
+      "ativo": "Cluster TBMT",
+      "unidade": "Polvo A",
+      "coordenacao": "MNT – Manutenção",
+      "escopo": "Baixa de material Automação"
+    }
+  ]
+}

@@ -5,6 +5,11 @@ Gera o Plano de Trabalho da Gerência de Operações (visão Gantt gerencial).
 Uso:
     python3 build_plano_trabalho.py Atividades_AAAA-MM-DD.xlsx
     python3 build_plano_trabalho.py Atividades.xlsx -o plano_trabalho_operacoes.html
+    python3 build_plano_trabalho.py Atividades.xlsx --top-por-ativo 10
+
+Com --top-por-ativo N, os N escopos de maior custo de cada ativo vêm marcados no
+plano gerencial na primeira abertura (quem já tem seleção salva no navegador não
+é afetado) e é gerado um selecao_top<N>_por_ativo.json para importar.
 
 Lê a aba "Data" da planilha de escopos, mantém apenas os escopos com status
 Aprovado / Em Análise / Aprovação Pendente, consolida os ativos
@@ -140,10 +145,19 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("planilha", help="Caminho do .xlsx exportado (aba 'Data')")
     ap.add_argument("-o", "--saida", default=str(SAIDA_PADRAO), help="HTML de saída")
+    ap.add_argument("--top-por-ativo", type=int, default=0, metavar="N",
+                    help="pré-marca os N escopos de maior custo de cada ativo")
     args = ap.parse_args()
 
     df = pd.read_excel(args.planilha, sheet_name="Data")
     registros, total_planilha = construir_registros(df)
+
+    selecao = []
+    if args.top_por_ativo > 0:
+        for ativo in ATIVOS:
+            do_ativo = [r for r in registros if r["a"] == ativo["cod"]]
+            do_ativo.sort(key=lambda r: -(sum(r["cs"]) + sum(r["cm"])))
+            selecao += do_ativo[: args.top_por_ativo]
 
     dados = {
         "meta": {
@@ -156,6 +170,7 @@ def main():
         "ativos": ATIVOS,
         "unidades": UNIDADES,
         "escopos": registros,
+        "selecao_inicial": [r["id"] for r in selecao],
     }
     payload = json.dumps(dados, ensure_ascii=False, separators=(",", ":"))
     payload = payload.replace("</", "<\\/")  # nunca fechar o <script> por acidente
@@ -165,6 +180,16 @@ def main():
     if marcador not in html:
         sys.exit(f"Marcador {marcador!r} não encontrado no template.")
     Path(args.saida).write_text(html.replace(marcador, payload), encoding="utf-8")
+    if selecao:
+        arq = Path(args.saida).with_name(f"selecao_top{args.top_por_ativo}_por_ativo.json")
+        nomes_ativos = {a["cod"]: a["nome"] for a in ATIVOS}
+        nomes_unid = {u["cod"]: u["nome"] for u in UNIDADES}
+        arq.write_text(json.dumps({
+            "versao": 1, "fonte": Path(args.planilha).name,
+            "marcados": [{"id": r["id"], "ativo": nomes_ativos[r["a"]], "unidade": nomes_unid[r["u"]],
+                          "coordenacao": r["ar"], "escopo": r["n"]} for r in selecao],
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"{len(selecao)} escopos pré-marcados -> {arq}")
     print(f"{len(registros)} escopos (de {total_planilha} na planilha) -> {args.saida}")
 
 
