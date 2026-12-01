@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plano de Trabalho 2027 — Gerência de Operações</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --line: #e5e9f0;
+    --line-2: #eef1f6;
+    --ink: #1b2437;
+    --ink-2: #5b6579;
+    --ink-3: #8b95a7;
+    --brand: #2d4fa8;
+    --brand-d: #14203f;
+    --ta: #e0245e;
+    --gold: #d99a06;
+    --radius: 12px;
+    --lw: 272px;          /* largura da coluna de coordenações */
+    --mw: 92px;           /* largura mínima de cada mês */
+    --lh: 32px;           /* altura de cada faixa do Gantt */
+    --bh: 24px;           /* altura de cada barra */
+    --c-apr: #2d4fa8;
+    --c-ana: #6283cb;
+    --c-pen: #6283cb;
+  }
+
+  body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  /* ───────── Cabeçalho ───────── */
+  .top {
+    background: linear-gradient(135deg, #14203f 0%, #1f3a7a 100%);
+    color: #fff;
+    padding: 18px 28px 0;
+  }
+  .top-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .top h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: .01em; }
+  .top p  { font-size: .78rem; color: #b9c6e6; margin-top: 2px; }
+  .tabs { display: flex; gap: 4px; margin-top: 14px; }
+  .tab {
+    border: 0; background: transparent; color: #b9c6e6;
+    padding: 10px 18px; border-radius: 10px 10px 0 0;
+    font-weight: 600; font-size: .86rem; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .tab:hover { color: #fff; background: rgba(255,255,255,.08); }
+  .tab.on { background: var(--bg); color: var(--brand-d); }
+  .tab .pill { background: rgba(255,255,255,.18); color: #fff; border-radius: 999px; padding: 0 8px; font-size: .72rem; line-height: 18px; }
+  .tab.on .pill { background: var(--gold); color: #fff; }
+
+  main { padding: 18px 28px 40px; max-width: 1900px; margin: 0 auto; }
+
+  /* ───────── Filtros ───────── */
+  .filters { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .frow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .seg-ctl { display: inline-flex; background: #e7ebf3; border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+  .seg-ctl button {
+    border: 0; background: transparent; padding: 6px 12px; border-radius: 8px;
+    font-size: .8rem; font-weight: 600; color: var(--ink-2); white-space: nowrap;
+  }
+  .seg-ctl button small { font-weight: 500; opacity: .7; margin-left: 4px; }
+  .seg-ctl button:hover { color: var(--ink); }
+  .seg-ctl button.on { background: #fff; color: var(--brand-d); box-shadow: 0 1px 3px rgba(20,32,63,.15); }
+
+  .ms { position: relative; }
+  .ms-btn, .btn {
+    border: 1px solid var(--line); background: #fff; border-radius: 9px;
+    padding: 6px 12px; font-size: .8rem; font-weight: 600; color: var(--ink-2);
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .ms-btn:hover, .btn:hover { border-color: #c6cfe0; color: var(--ink); }
+  .ms-btn.on { border-color: var(--brand); color: var(--brand); background: #f0f4fc; }
+  .ms-btn b { background: var(--brand); color: #fff; border-radius: 999px; font-size: .68rem; padding: 0 6px; line-height: 16px; }
+  .ms-btn svg { width: 10px; height: 10px; opacity: .6; }
+  .ms-pop {
+    position: absolute; top: calc(100% + 4px); left: 0; z-index: 60;
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(20,32,63,.18); min-width: 240px; max-width: 380px;
+    max-height: 360px; overflow: auto; padding: 6px;
+  }
+  .ms-pop label { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; font-size: .8rem; cursor: pointer; }
+  .ms-pop label:hover { background: #f3f6fc; }
+  .ms-pop label span { flex: 1; }
+  .ms-pop label small { color: var(--ink-3); }
+  .ms-foot { border-top: 1px solid var(--line); margin-top: 4px; padding: 6px 4px 2px; position: sticky; bottom: -6px; background: #fff; }
+  .ms-foot button { border: 0; background: none; color: var(--brand); font-size: .78rem; font-weight: 600; }
+
+  .search {
+    border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 6px 12px; font-size: .8rem; width: 220px;
+  }
+  .search:focus, .ms-btn:focus-visible, .btn:focus-visible, .tab:focus-visible, .seg-ctl button:focus-visible {
+    outline: 2px solid var(--brand); outline-offset: 1px;
+  }
+  .chk { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 600; color: var(--ink-2); cursor: pointer; padding: 0 4px; }
+  .chk input { accent-color: var(--ta); }
+  .link { border: 0; background: none; color: var(--brand); font-weight: 600; font-size: .8rem; padding: 6px 4px; }
+
+  details.notes {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 10px 16px; margin-bottom: 14px; font-size: .8rem; color: var(--ink-2);
+  }
+  details.notes summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  details.notes ul { margin: 8px 0 2px 18px; display: grid; gap: 3px; }
+
+  /* ───────── KPIs ───────── */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; }
+  .kpi .l { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); font-weight: 700; }
+  .kpi .v { font-size: 1.35rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi .s { font-size: .74rem; color: var(--ink-2); margin-top: 2px; }
+  .kpi .s b { color: var(--ink); font-weight: 600; }
+
+  /* ───────── Barra de ferramentas ───────── */
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .toolbar .grp { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .toolbar label.sel { font-size: .75rem; color: var(--ink-2); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  .toolbar select { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 5px 8px; font-size: .78rem; }
+  .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .btn.primary:hover { background: #254291; color: #fff; }
+  .btn.danger:hover { border-color: #e11d48; color: #e11d48; }
+
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .75rem; color: var(--ink-2); margin-bottom: 10px; align-items: center; }
+  .legend .it { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 22px; height: 12px; border-radius: 4px; background: var(--c, #2d4fa8); display: inline-block; }
+  .sw.hatch { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.35) 0 3px, transparent 3px 6px); }
+  .sw.ta { box-shadow: inset 0 0 0 2px var(--ta); background: #fff; }
+  .sw.nopob { background: #fff; border: 1.5px dashed var(--c, #2d4fa8); }
+
+  /* ───────── Gantt ───────── */
+  .gscroll {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: auto; max-height: calc(100vh - 230px); min-height: 360px; position: relative;
+  }
+  .g-inner { min-width: calc(var(--lw) + 12 * var(--mw)); }
+  .g-row { display: grid; grid-template-columns: var(--lw) 1fr; border-bottom: 1px solid var(--line); }
+  .g-row:last-child { border-bottom: 0; }
+
+  .g-head { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid #d6dcea; }
+  .g-corner {
+    position: sticky; left: 0; z-index: 25; background: #fff; border-right: 1px solid var(--line);
+    padding: 0 16px; display: flex; align-items: flex-end; padding-bottom: 10px;
+    font-size: .68rem; letter-spacing: .12em; color: var(--ink-3); font-weight: 700;
+  }
+  .g-months { display: grid; grid-template-columns: repeat(12, 1fr); }
+  .g-m { text-align: center; padding: 10px 0 8px; border-left: 1px solid var(--line-2); }
+  .g-m:first-child { border-left: 0; }
+  .g-m b { display: block; font-size: .86rem; letter-spacing: .02em; }
+  .g-m small { font-size: .68rem; color: var(--ink-3); }
+  .g-m.q0, .g-m.q2 { background: #f7f9fc; }
+
+  .g-lab {
+    position: sticky; left: 0; z-index: 10; background: #fff;
+    border-right: 1px solid var(--line); padding: 10px 14px;
+  }
+  .g-lab-in { position: sticky; top: 68px; display: flex; gap: 8px; align-items: flex-start; }
+  .g-lab.clk { cursor: pointer; }
+  .g-lab.clk:hover { background: #f8faff; }
+  .tog {
+    flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line);
+    background: #fff; font-weight: 700; line-height: 1; color: var(--ink-2); margin-top: 1px;
+  }
+  .g-name { font-weight: 700; font-size: .84rem; line-height: 1.25; }
+  .g-meta { font-size: .7rem; color: var(--ink-3); margin-top: 2px; }
+
+  .g-body {
+    position: relative; min-height: 56px;
+    background-image:
+      linear-gradient(to right, transparent 25%, rgba(20,32,63,.028) 25% 50%, transparent 50% 75%, rgba(20,32,63,.028) 75%),
+      repeating-linear-gradient(to right, transparent 0, transparent calc(100% / 12 - 1px), var(--line-2) calc(100% / 12 - 1px), var(--line-2) calc(100% / 12));
+  }
+  .g-body.collapsed { height: 40px; display: grid; grid-template-columns: repeat(12, 1fr); }
+  .g-body.collapsed i {
+    font-style: normal; font-size: .68rem; color: var(--ink-3); display: flex; align-items: center; justify-content: center;
+  }
+  .g-body.collapsed i.has { color: var(--brand); font-weight: 700; background: rgba(45,79,168, calc(var(--k) * .16)); }
+
+  .g-tot .g-lab { background: #fafbfe; }
+  .g-tot .g-lab-in { position: static; }
+  .g-tot-body { display: grid; grid-template-columns: repeat(12, 1fr); background: #fafbfe; }
+  .g-tc { padding: 6px 4px 8px; text-align: center; border-left: 1px solid var(--line-2); font-variant-numeric: tabular-nums; position: relative; }
+  .g-tc:first-child { border-left: 0; }
+  .g-tc b { display: block; font-size: .78rem; }
+  .g-tc span { display: block; font-size: .68rem; color: var(--ink-2); }
+  .g-tc u { position: absolute; left: 6px; bottom: 2px; height: 3px; border-radius: 2px; background: var(--brand); opacity: .55; text-decoration: none; }
+
+  /* Barras */
+  .bar {
+    position: absolute; height: var(--bh); border-radius: 7px;
+    background: color-mix(in srgb, var(--c) 13%, #fff);
+    cursor: pointer;
+  }
+  .bar::before { /* linha de ligação entre meses com POB */
+    content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 0;
+    border-top: 1.5px dotted color-mix(in srgb, var(--c) 55%, #fff);
+  }
+  .seg {
+    position: absolute; top: 0; bottom: 0; border-radius: 6px; background: var(--c);
+    color: #fff; display: flex; align-items: center; padding: 0 8px; overflow: hidden;
+    font-size: .74rem; font-weight: 600; white-space: nowrap;
+  }
+  .seg .lb { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .bar:hover .seg { filter: brightness(1.08); }
+  .bar:hover { z-index: 5; }
+  .chip { font-size: .6rem; background: rgba(255,255,255,.24); border-radius: 4px; padding: 0 4px; margin-right: 5px; letter-spacing: .03em; font-weight: 700; }
+  .st-star { color: #ffd66b; font-style: normal; margin-right: 4px; }
+  .bar.pen .seg { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.26) 0 4px, transparent 4px 8px); }
+  .bar.ana:not(.bystatus) .seg { opacity: .78; }
+  .bar.ta .seg { box-shadow: inset 0 0 0 2px var(--ta); }
+  .bar.nopob { background: transparent; }
+  .bar.nopob::before { display: none; }
+  .bar.nopob .seg { background: #fff; color: var(--c); box-shadow: inset 0 0 0 1.5px var(--c); border-radius: 6px; }
+  .bar.nopob.ta .seg { box-shadow: inset 0 0 0 2px var(--ta); color: var(--ta); }
+  .bar.nopob .chip { background: color-mix(in srgb, var(--c) 14%, #fff); }
+
+  .empty { padding: 60px 20px; text-align: center; color: var(--ink-2); }
+  .empty h3 { color: var(--ink); margin-bottom: 6px; }
+
+  /* ───────── Tooltip ───────── */
+  .tip {
+    position: fixed; z-index: 200; pointer-events: none; width: 330px;
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: 0 14px 40px rgba(20,32,63,.22); padding: 14px 16px;
+    font-size: .8rem;
+  }
+  .tip h4 { font-size: .9rem; text-align: center; line-height: 1.25; }
+  .tip .sub { display: flex; justify-content: space-between; gap: 10px; color: var(--ink-3); font-weight: 600; font-size: .75rem; margin-top: 4px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .tip .sub span:last-child { white-space: nowrap; }
+  .tip .mh { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+  .tip .mh b { font-size: .72rem; letter-spacing: .12em; color: var(--ink-2); }
+  .tip .badge { background: #eef1f6; color: var(--ink-2); border-radius: 6px; padding: 1px 8px; font-size: .72rem; font-weight: 600; }
+  .tip .rw { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .tip .rw:last-of-type { border-bottom: 0; }
+  .tip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); display: inline-block; margin-right: 6px; }
+  .tip .rw .r { text-align: right; color: var(--ink-2); }
+  .tip .rw .r b { color: var(--ink); margin-left: 12px; font-size: .86rem; }
+  .tip .muted { color: var(--ink-3); font-size: .72rem; }
+  .tip .cost { font-size: .86rem; }
+  .tip .cost .r b { margin-left: 0; font-weight: 700; }
+  .tip .mc { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; height: 44px; margin: 8px 0 4px; align-items: end; }
+  .tip .mc-c { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 2px; }
+  .tip .mc-c i { width: 100%; background: #d5ddf0; border-radius: 2px 2px 0 0; display: block; min-height: 0; }
+  .tip .mc-c.on i { background: var(--c); }
+  .tip .mc-c span { font-size: .56rem; color: var(--ink-3); line-height: 1; }
+  .tip .mc-c.on span { color: var(--ink); font-weight: 700; }
+  .tip .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .tip .tag { font-size: .68rem; background: #f1f4fa; border-radius: 6px; padding: 1px 7px; color: var(--ink-2); font-weight: 600; }
+  .tip .tag.ta { background: #fde7ee; color: var(--ta); }
+  .tip .note { margin-top: 8px; font-size: .7rem; color: var(--ink-2); background: #fff8e6; border-radius: 6px; padding: 5px 8px; }
+  .tip .hint { margin-top: 8px; font-size: .68rem; color: var(--ink-3); text-align: center; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 300;
+    background: var(--brand-d); color: #fff; border-radius: 10px; padding: 10px 16px; font-size: .82rem;
+    box-shadow: 0 10px 30px rgba(20,32,63,.35); display: flex; gap: 14px; align-items: center;
+  }
+  .toast button { border: 0; background: none; color: #ffd66b; font-weight: 700; }
+
+  /* ───────── Tabela de escopos ───────── */
+  .tscroll { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: auto; max-height: calc(100vh - 250px); min-height: 300px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .8rem; }
+  thead th {
+    position: sticky; top: 0; z-index: 5; background: #f7f9fc; text-align: left; padding: 9px 10px;
+    font-size: .68rem; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2);
+    border-bottom: 1px solid var(--line); white-space: nowrap; user-select: none; cursor: pointer;
+  }
+  thead th:hover { color: var(--ink); }
+  thead th .ar { opacity: .5; margin-left: 3px; }
+  tbody td { padding: 7px 10px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
+  tbody tr:hover td { background: #f8faff; }
+  tbody tr.is-marked td { background: #fffaea; }
+  tbody tr.is-marked:hover td { background: #fff4d6; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.nm { min-width: 320px; max-width: 520px; font-weight: 600; }
+  td.nm .ta-b { background: #fde7ee; color: var(--ta); border-radius: 5px; font-size: .62rem; padding: 0 5px; margin-left: 6px; font-weight: 700; }
+  .star { display: inline-flex; cursor: pointer; }
+  .star input { position: absolute; opacity: 0; pointer-events: none; }
+  .star span { font-size: 1.15rem; line-height: 1; color: #c9d0de; transition: color .1s, transform .1s; }
+  .star:hover span { color: #f0c04a; }
+  .star input:checked + span { color: var(--gold); }
+  .star input:focus-visible + span { outline: 2px solid var(--brand); border-radius: 4px; }
+  .u-chip { font-size: .66rem; font-weight: 700; background: #e9eefb; color: var(--brand); border-radius: 5px; padding: 1px 6px; white-space: nowrap; letter-spacing: .02em; }
+  .pill-st { font-size: .7rem; font-weight: 700; border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+  .pill-st.apr { background: #e2ecfd; color: #1f3d96; }
+  .pill-st.ana { background: #edf1fa; color: #4a649f; }
+  .pill-st.pen { background: #fff1d4; color: #9a6400; }
+  .strip { display: inline-grid; grid-template-columns: repeat(12, 7px); gap: 2px; vertical-align: middle; }
+  .strip i { height: 12px; border-radius: 2px; background: #e6eaf2; display: block; }
+  .strip i.on { background: var(--brand); }
+  .strip i.np { background: #fff; box-shadow: inset 0 0 0 1px var(--brand); }
+  .t-info { font-size: .8rem; color: var(--ink-2); }
+  .t-info b { color: var(--ink); }
+  .ctl-n { width: 54px; border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; font-size: .78rem; }
+
+  @media (max-width: 760px) {
+    main { padding: 14px 14px 30px; }
+    .top { padding: 14px 14px 0; }
+    :root { --lw: 160px; --mw: 84px; }
+  }
+
+  @media print {
+    @page { size: A3 landscape; margin: 10mm; }
+    body { background: #fff; }
+    .top { background: #fff; color: #000; padding: 0; }
+    .top p { color: #555; }
+    .tabs, .filters, details.notes, .toolbar, .tip, .toast { display: none !important; }
+    .gscroll, .tscroll { max-height: none; overflow: visible; border: 0; }
+    .g-head { position: static; }
+    .g-lab, .g-corner, .g-lab-in { position: static; }
+    main { padding: 8px 0; max-width: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-row">
+    <div>
+      <h1>Plano de Trabalho 2027 — Gerência de Operações</h1>
+      <p id="meta"></p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab on" role="tab" data-tab="gantt">Gantt</button>
+    <button class="tab" role="tab" data-tab="escopos">Escopos e seleção <span class="pill" id="nMarcTab">0</span></button>
+  </nav>
+</header>
+
+<main>
+  <section class="filters" id="filters"></section>
+
+  <details class="notes">
+    <summary>Critérios e premissas</summary>
+    <ul>
+      <li><b>Escopos considerados:</b> status Aprovado, Em análise e Aprovação pendente (os recusados ficam fora).</li>
+      <li><b>Ativos:</b> Peregrino consolida FPSO Peregrino + Plataformas A, B e C; Cluster TBMT consolida FPSO Bravo + Polvo A.</li>
+      <li><b>Coordenação</b> = campo “Área Requisitante” da planilha.</li>
+      <li><b>Período de cada escopo:</b> meses em que há POB (quantidade e duração &gt; 0). Meses sem POB entre dois meses com POB aparecem como trecho pontilhado.</li>
+      <li><b>POB·dia (cama-dia)</b> = Σ (POB × dias) de cada mês. <b>Custo</b> = serviço + material.</li>
+      <li><b>Escopos sem POB</b> em nenhum mês (estudos, serviços onshore etc.) são desenhados com borda tracejada, usando os meses em que há custo. Dá para ocultá-los no botão “Sem POB”.</li>
+      <li><b>Atividade TA (contorno vermelho):</b> coordenação “TA - Parada Programada” ou “TA” citado no nome do escopo.</li>
+      <li><b>Marcação do plano:</b> a seleção fica salva neste navegador. Use “Exportar seleção” para guardar ou compartilhar e “Importar” para restaurar.</li>
+    </ul>
+  </details>
+
+  <!-- ═════════ ABA GANTT ═════════ -->
+  <section id="tab-gantt">
+    <div class="toolbar">
+      <div class="grp">
+        <div class="seg-ctl" id="modeCtl">
+          <button data-mode="todos">Todos os escopos</button>
+          <button data-mode="plano">Plano gerencial ★ <small id="nMarcMode"></small></button>
+        </div>
+      </div>
+      <div class="grp">
+        <label class="sel">Colorir por
+          <select id="colorBy">
+            <option value="status">Status</option>
+            <option value="al">Alocação de custo</option>
+            <option value="a">Ativo</option>
+            <option value="ct">Categoria</option>
+          </select>
+        </label>
+        <label class="sel">Ordenar coordenações
+          <select id="sortAreas">
+            <option value="nome">Nome</option>
+            <option value="custo">Maior custo</option>
+            <option value="pob">Maior POB·dia</option>
+            <option value="n">Mais escopos</option>
+          </select>
+        </label>
+        <button class="btn" id="btnNoPob" title="Escopos sem POB usam os meses com custo">Sem POB</button>
+        <button class="btn" id="btnCollapse">Recolher tudo</button>
+        <button class="btn" id="btnExpand">Expandir tudo</button>
+        <button class="btn" id="btnPrint" title="Imprimir / salvar PDF">Imprimir</button>
+      </div>
+    </div>
+    <div class="kpis" id="kpisG"></div>
+    <div class="legend" id="legend"></div>
+    <div class="gscroll" id="gscroll"><div id="gmount"></div></div>
+  </section>
+
+  <!-- ═════════ ABA ESCOPOS ═════════ -->
+  <section id="tab-escopos" hidden>
+    <div class="kpis" id="kpisT"></div>
+    <div class="toolbar">
+      <div class="grp t-info" id="tInfo"></div>
+      <div class="grp">
+        <label class="sel">Mostrar
+          <select id="tMarc">
+            <option value="todos">Todos</option>
+            <option value="sim">Somente marcados ★</option>
+            <option value="nao">Somente não marcados</option>
+          </select>
+        </label>
+        <button class="btn" id="btnMarkAll">★ Marcar filtrados</button>
+        <button class="btn" id="btnUnmarkAll">Desmarcar filtrados</button>
+        <label class="sel">Top <input class="ctl-n" id="topN" type="number" min="1" max="500" value="10"></label>
+        <button class="btn" id="btnTop" title="Marca os N escopos de maior custo dentro do filtro atual">★ por custo</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="grp">
+        <button class="btn primary" id="btnExpJson">Exportar seleção</button>
+        <button class="btn" id="btnImp">Importar seleção</button>
+        <input type="file" id="fileImp" accept=".json,application/json" hidden>
+        <button class="btn" id="btnExpCsv">Exportar plano (CSV)</button>
+      </div>
+      <div class="grp"><button class="btn danger" id="btnClear">Limpar toda a seleção</button></div>
+    </div>
+    <div class="tscroll"><table id="tbl"></table></div>
+  </section>
+</main>
+
+<div class="tip" id="tip" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+'use strict';
+
+const D = /*__DADOS__*/null;
+
+/* ═══════════════ Constantes e utilitários ═══════════════ */
+const MES = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+const MES_LONG = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const MES_INI = 'JFMAMJJASOND'.split('');
+const LH = 32;                   // altura da faixa (precisa casar com --lh)
+const BAR_TOP = 4;
+const STORE_KEY = 'plano_ops_2027_marcados_v1';
+const YY = String(D.meta.ano).slice(2);
+
+const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+const usd  = v => 'US$ ' + nf0.format(Math.round(v));
+const usdS = v => {
+  const a = Math.abs(v);
+  if (a >= 1e6) return 'US$ ' + nf1.format(v / 1e6) + ' M';
+  if (a >= 1e3) return 'US$ ' + nf0.format(v / 1e3) + ' mil';
+  return 'US$ ' + nf0.format(v);
+};
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sum = a => a.reduce((x, y) => x + y, 0);
+const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
+
+/* ═══════════════ Dados ═══════════════ */
+const UNITS  = Object.fromEntries(D.unidades.map(u => [u.cod, u]));
+const ASSETS = Object.fromEntries(D.ativos.map(a => [a.cod, a]));
+
+const S = D.escopos.map(s => {
+  const c    = s.cs.map((v, i) => Math.round((v + s.cm[i]) * 100) / 100);
+  const pobd = s.q.map((q, i) => (q > 0 && s.d[i] > 0) ? q * s.d[i] : 0);
+  const pm   = pobd.map((v, i) => v > 0 ? i : -1).filter(i => i >= 0);
+  const noPob = pm.length === 0;
+  const bm = noPob ? c.map((v, i) => v > 0 ? i : -1).filter(i => i >= 0) : pm;   // meses desenhados
+  const runs = [];
+  bm.forEach(i => { const r = runs[runs.length - 1]; if (r && r[1] === i - 1) r[1] = i; else runs.push([i, i]); });
+  const inBar = new Set(bm);
+  return Object.assign({}, s, {
+    c, pobd, bm, runs, noPob,
+    first: bm.length ? bm[0] : -1,
+    last:  bm.length ? bm[bm.length - 1] : -1,
+    totCost: sum(c),
+    totPob:  sum(pobd),
+    costOut: c.reduce((a, v, i) => a + (inBar.has(i) ? 0 : v), 0),
+    unit: UNITS[s.u],
+    stKey: s.st === 'Aprovado' ? 'apr' : (s.st === 'Em análise' ? 'ana' : 'pen'),
+    search: (s.n + ' ' + s.ar + ' ' + s.ct).toLowerCase(),
+  });
+});
+const BY_ID = new Map(S.map(s => [s.id, s]));
+
+const STATUS_LIST = ['Aprovado', 'Em análise', 'Aprovação pendente'];
+const uniq = key => [...new Set(S.map(s => s[key]))].sort(collator.compare);
+
+/* Cores */
+const PAL = {
+  status: { 'Aprovado': '#2d4fa8', 'Em análise': '#6283cb', 'Aprovação pendente': '#6283cb' },
+  al:     { 'CAPEX': '#b45309', 'OPEX': '#0f766e' },
+  a:      { FRADE: '#2d4fa8', FORTE: '#0f766e', PEREGRINO: '#b45309', TBMT: '#7c3aed' },
+  ct:     { 'Integridade e Regulatório': '#2d4fa8', 'Rotina Operacional': '#0f766e', 'Eficiência de Produção': '#b45309',
+            'Bem Estar/Segurança': '#be185d', 'Desenvolvimento de Produção': '#7c3aed' },
+};
+const colorOf = s => {
+  const key = state.colorBy === 'status' ? s.st : s[state.colorBy];
+  return (PAL[state.colorBy] || {})[key] || '#475569';
+};
+
+/* ═══════════════ Estado ═══════════════ */
+let marks = new Set();
+try { marks = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || '[]')); } catch (e) { /* sem storage */ }
+const saveMarks = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify([...marks])); } catch (e) { /* ignora */ } };
+const markedCount = () => S.reduce((n, s) => n + (marks.has(s.id) ? 1 : 0), 0);
+
+const state = {
+  tab: 'gantt',
+  mode: 'todos',
+  ativo: 'ALL',
+  f: { u: new Set(), al: new Set(), st: new Set(), ar: new Set(), ct: new Set() },
+  q: '',
+  ta: false,
+  colorBy: 'status',
+  sortAreas: 'nome',
+  noPob: true,
+  collapsed: new Set(),
+  tbl: { k: 'custo', dir: -1, m: 'todos' },
+};
+if (markedCount() > 0) state.mode = 'plano';
+
+function passFilters(s, opts = {}) {
+  if (!opts.skipAtivo && state.ativo !== 'ALL' && s.a !== state.ativo) return false;
+  const f = state.f;
+  if (f.u.size  && !f.u.has(s.u))   return false;
+  if (f.al.size && !f.al.has(s.al)) return false;
+  if (f.st.size && !f.st.has(s.st)) return false;
+  if (f.ar.size && !f.ar.has(s.ar)) return false;
+  if (f.ct.size && !f.ct.has(s.ct)) return false;
+  if (state.ta && !s.ta) return false;
+  if (state.q) {
+    for (const t of state.q.split(/\s+/)) if (t && !s.search.includes(t)) return false;
+  }
+  return true;
+}
+
+/* ═══════════════ Filtros (barra superior) ═══════════════ */
+function optionsFor(key) {
+  const base = S.filter(s => state.ativo === 'ALL' || s.a === state.ativo);
+  const count = (field, v) => base.filter(s => s[field] === v).length;
+  switch (key) {
+    case 'u':  return D.unidades.filter(u => state.ativo === 'ALL' || u.ativo === state.ativo)
+                 .map(u => ({ v: u.cod, t: u.nome, n: base.filter(s => s.u === u.cod).length }));
+    case 'al': return uniq('al').map(v => ({ v, t: v, n: count('al', v) }));
+    case 'st': return STATUS_LIST.map(v => ({ v, t: v, n: count('st', v) }));
+    case 'ar': return uniq('ar').map(v => ({ v, t: v, n: count('ar', v) })).filter(o => o.n > 0);
+    case 'ct': return uniq('ct').map(v => ({ v, t: v, n: count('ct', v) }));
+  }
+}
+const MS_LABEL = { u: 'Unidade', al: 'Alocação de custo', st: 'Status', ar: 'Coordenação', ct: 'Categoria' };
+const CHEV = '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5 5 6.5 8 3.5"/></svg>';
+
+function msBtnHTML(key) {
+  const n = state.f[key].size;
+  return `${MS_LABEL[key]}${n ? ` <b>${n}</b>` : ''}${CHEV}`;
+}
+function msHTML(key) {
+  const sel = state.f[key];
+  const opts = optionsFor(key);
+  return `<div class="ms" data-key="${key}">
+    <button type="button" class="ms-btn ${sel.size ? 'on' : ''}">${msBtnHTML(key)}</button>
+    <div class="ms-pop" hidden>
+      ${opts.map(o => `<label><input type="checkbox" value="${esc(o.v)}" ${sel.has(o.v) ? 'checked' : ''}><span>${esc(o.t)}</span><small>${o.n}</small></label>`).join('')}
+      <div class="ms-foot"><button type="button" data-clear>Limpar seleção</button></div>
+    </div></div>`;
+}
+
+function renderFilters() {
+  const nAll = S.filter(s => passFilters(s, { skipAtivo: true })).length;
+  const pills = [`<button data-ativo="ALL" class="${state.ativo === 'ALL' ? 'on' : ''}">Todos os ativos<small>${nAll}</small></button>`]
+    .concat(D.ativos.map(a => {
+      const n = S.filter(s => s.a === a.cod && passFilters(s, { skipAtivo: true })).length;
+      return `<button data-ativo="${a.cod}" class="${state.ativo === a.cod ? 'on' : ''}">${esc(a.nome)}<small>${n}</small></button>`;
+    }));
+  const anyFilter = state.ativo !== 'ALL' || state.q || state.ta || Object.values(state.f).some(s => s.size);
+  $('#filters').innerHTML = `
+    <div class="frow"><div class="seg-ctl" id="ativoCtl">${pills.join('')}</div></div>
+    <div class="frow">
+      ${['u', 'al', 'st', 'ar', 'ct'].map(msHTML).join('')}
+      <input class="search" id="q" type="search" placeholder="Buscar escopo, coordenação…" value="${esc(state.q)}" aria-label="Buscar">
+      <label class="chk"><input type="checkbox" id="onlyTA" ${state.ta ? 'checked' : ''}> Somente TA</label>
+      ${anyFilter ? '<button class="link" id="clearAll">Limpar filtros</button>' : ''}
+    </div>`;
+}
+
+function bindFilters() {
+  const root = $('#filters');
+  root.addEventListener('click', e => {
+    const pill = e.target.closest('[data-ativo]');
+    if (pill) {
+      state.ativo = pill.dataset.ativo;
+      if (state.ativo !== 'ALL') for (const u of [...state.f.u]) if (UNITS[u].ativo !== state.ativo) state.f.u.delete(u);
+      renderFilters(); refresh(); return;
+    }
+    if (e.target.closest('#clearAll')) {
+      state.ativo = 'ALL'; state.q = ''; state.ta = false;
+      Object.values(state.f).forEach(s => s.clear());
+      renderFilters(); refresh(); return;
+    }
+    const btn = e.target.closest('.ms-btn');
+    if (btn) {
+      const pop = btn.nextElementSibling, wasHidden = pop.hidden;
+      $$('.ms-pop', root).forEach(p => p.hidden = true);
+      pop.hidden = !wasHidden; return;
+    }
+    const clr = e.target.closest('[data-clear]');
+    if (clr) {
+      const ms = clr.closest('.ms'); state.f[ms.dataset.key].clear();
+      $$('input', ms).forEach(i => i.checked = false);
+      $('.ms-btn', ms).innerHTML = msBtnHTML(ms.dataset.key); $('.ms-btn', ms).classList.remove('on');
+      refresh();
+    }
+  });
+  root.addEventListener('change', e => {
+    const ms = e.target.closest('.ms');
+    if (ms) {
+      const set = state.f[ms.dataset.key];
+      e.target.checked ? set.add(e.target.value) : set.delete(e.target.value);
+      const b = $('.ms-btn', ms); b.innerHTML = msBtnHTML(ms.dataset.key); b.classList.toggle('on', set.size > 0);
+      refresh(); return;
+    }
+    if (e.target.id === 'onlyTA') { state.ta = e.target.checked; refresh(); }
+  });
+  let t;
+  root.addEventListener('input', e => {
+    if (e.target.id !== 'q') return;
+    clearTimeout(t);
+    t = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); refresh(); }, 150);
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.ms')) $$('.ms-pop').forEach(p => p.hidden = true);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $$('.ms-pop').forEach(p => p.hidden = true); });
+}
+
+/* ═══════════════ KPIs ═══════════════ */
+function kpiHTML(list, extra) {
+  const cost = sum(list.map(s => s.totCost));
+  const pob  = sum(list.map(s => s.totPob));
+  const cap  = sum(list.filter(s => s.al === 'CAPEX').map(s => s.totCost));
+  const ope  = sum(list.filter(s => s.al === 'OPEX').map(s => s.totCost));
+  const nst  = k => list.filter(s => s.st === k).length;
+  const areas = new Set(list.map(s => s.ar)).size;
+  return `
+    <div class="kpi"><div class="l">Escopos</div><div class="v">${nf0.format(list.length)}</div><div class="s">${areas} coordenações${extra ? ' · ' + extra : ''}</div></div>
+    <div class="kpi"><div class="l">Custo total</div><div class="v">${usdS(cost)}</div><div class="s">${usd(cost)}</div></div>
+    <div class="kpi"><div class="l">POB·dia (cama-dia)</div><div class="v">${nf0.format(pob)}</div><div class="s">soma de POB × dias</div></div>
+    <div class="kpi"><div class="l">CAPEX / OPEX</div><div class="v">${cost ? Math.round(cap / cost * 100) : 0}% / ${cost ? Math.round(ope / cost * 100) : 0}%</div><div class="s"><b>${usdS(cap)}</b> / <b>${usdS(ope)}</b></div></div>
+    <div class="kpi"><div class="l">Status</div><div class="v">${nst('Aprovado')} <span style="font-size:.8rem;font-weight:600;color:var(--ink-3)">aprov.</span></div><div class="s">${nst('Em análise')} em análise · ${nst('Aprovação pendente')} pendentes</div></div>`;
+}
+
+/* ═══════════════ GANTT ═══════════════ */
+function ganttList() {
+  return S.filter(s => s.bm.length
+    && passFilters(s)
+    && (state.noPob || !s.noPob)
+    && (state.mode === 'todos' || marks.has(s.id)));
+}
+
+function pack(items) {
+  const sorted = items.slice().sort((a, b) => a.first - b.first || b.last - a.last || b.totCost - a.totCost);
+  const laneEnd = [];
+  const out = [];
+  sorted.forEach(s => {
+    let l = laneEnd.findIndex(e => e < s.first);
+    if (l < 0) { l = laneEnd.length; laneEnd.push(-1); }
+    laneEnd[l] = s.last;
+    out.push({ s, lane: l });
+  });
+  return { out, lanes: Math.max(1, laneEnd.length) };
+}
+
+function barHTML(s, lane, multi) {
+  const span = s.last - s.first + 1;
+  let widest = s.runs[0];
+  s.runs.forEach(r => { if (r[1] - r[0] > widest[1] - widest[0]) widest = r; });
+  const segs = s.runs.map(r => {
+    const l = (r[0] - s.first) / span * 100, w = (r[1] - r[0] + 1) / span * 100;
+    const lb = r === widest
+      ? `<span class="lb">${(state.mode === 'todos' && marks.has(s.id)) ? '<em class="st-star">★</em>' : ''}${multi ? `<b class="chip">${esc(s.unit.curto)}</b>` : ''}${esc(s.n)}</span>`
+      : '';
+    return `<div class="seg" style="left:calc(${l}% + 1px);width:calc(${w}% - 2px)">${lb}</div>`;
+  }).join('');
+  const cls = [s.stKey, s.ta ? 'ta' : '', s.noPob ? 'nopob' : '', state.colorBy === 'status' ? 'bystatus' : ''].join(' ');
+  return `<div class="bar ${cls}" data-id="${s.id}" style="--c:${colorOf(s)};left:${s.first / 12 * 100}%;width:${span / 12 * 100}%;top:${lane * LH + BAR_TOP}px">${segs}</div>`;
+}
+
+function renderLegend() {
+  const items = [];
+  if (state.colorBy === 'status') {
+    items.push(`<span class="it"><i class="sw" style="--c:${PAL.status['Aprovado']}"></i>Aprovado</span>`,
+               `<span class="it"><i class="sw" style="--c:${PAL.status['Em análise']}"></i>Em análise</span>`,
+               `<span class="it"><i class="sw hatch" style="--c:${PAL.status['Aprovação pendente']}"></i>Aprovação pendente</span>`);
+  } else {
+    const keys = state.colorBy === 'a' ? D.ativos.map(a => [a.cod, a.nome]) : uniq(state.colorBy).map(v => [v, v]);
+    keys.forEach(([k, n]) => items.push(`<span class="it"><i class="sw" style="--c:${PAL[state.colorBy][k] || '#475569'}"></i>${esc(n)}</span>`));
+    items.push(`<span class="it"><i class="sw hatch"></i>Aprovação pendente</span>`,
+               `<span class="it"><i class="sw" style="opacity:.78"></i>Em análise (mais claro)</span>`);
+  }
+  items.push(`<span class="it"><i class="sw ta"></i>Contorno vermelho: atividade TA</span>`,
+             `<span class="it"><i class="sw nopob"></i>Tracejado: sem POB (período pelo custo)</span>`);
+  $('#legend').innerHTML = items.join('');
+}
+
+function renderGantt() {
+  const list = ganttList();
+  $('#kpisG').innerHTML = kpiHTML(list);
+  renderLegend();
+
+  $('#modeCtl').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === state.mode));
+  $('#nMarcMode').textContent = markedCount();
+  $('#btnNoPob').classList.toggle('primary', state.noPob);
+  $('#btnNoPob').textContent = state.noPob ? 'Sem POB: visível' : 'Sem POB: oculto';
+
+  if (!list.length) {
+    $('#gmount').innerHTML = state.mode === 'plano' && markedCount() === 0
+      ? `<div class="empty"><h3>Nenhum escopo marcado para o plano gerencial</h3><p>Abra a aba <b>Escopos e seleção</b> e marque com ★ os escopos relevantes — ou clique em uma barra na visão “Todos os escopos”.</p></div>`
+      : `<div class="empty"><h3>Nenhum escopo encontrado</h3><p>Ajuste os filtros acima.</p></div>`;
+    return;
+  }
+
+  const multi = new Set(list.map(s => s.u)).size > 1;
+  const groups = new Map();
+  list.forEach(s => { if (!groups.has(s.ar)) groups.set(s.ar, []); groups.get(s.ar).push(s); });
+  const garr = [...groups].map(([ar, items]) => ({
+    ar, items, n: items.length, cost: sum(items.map(s => s.totCost)), pob: sum(items.map(s => s.totPob)),
+  }));
+  const sorters = {
+    nome:  (a, b) => collator.compare(a.ar, b.ar),
+    custo: (a, b) => b.cost - a.cost,
+    pob:   (a, b) => b.pob - a.pob,
+    n:     (a, b) => b.n - a.n,
+  };
+  garr.sort(sorters[state.sortAreas]);
+
+  const pobM = Array(12).fill(0), costM = Array(12).fill(0);
+  list.forEach(s => { for (let i = 0; i < 12; i++) { pobM[i] += s.pobd[i]; costM[i] += s.c[i]; } });
+  const maxC = Math.max(...costM, 1);
+
+  const head = `
+    <div class="g-row g-head">
+      <div class="g-corner">COORDENAÇÃO</div>
+      <div class="g-months">${MES.map((m, i) => `<div class="g-m q${Math.floor(i / 3)}"><b>${m}</b><small>${Math.floor(i / 3) + 1}T${YY}</small></div>`).join('')}</div>
+    </div>
+    <div class="g-row g-tot">
+      <div class="g-lab"><div class="g-lab-in"><div><div class="g-name">Total do mês</div><div class="g-meta">POB·dia · custo apropriado</div></div></div></div>
+      <div class="g-tot-body">${MES.map((m, i) => `<div class="g-tc"><b>${nf0.format(pobM[i])}</b><span>${usdS(costM[i])}</span><u style="width:calc(${costM[i] / maxC * 100}% - 12px)"></u></div>`).join('')}</div>
+    </div>`;
+
+  const rows = garr.map(g => {
+    const collapsed = state.collapsed.has(g.ar);
+    const lab = `<div class="g-lab clk" data-ar="${esc(g.ar)}"><div class="g-lab-in">
+        <button type="button" class="tog" aria-label="${collapsed ? 'Expandir' : 'Recolher'} ${esc(g.ar)}">${collapsed ? '+' : '–'}</button>
+        <div><div class="g-name">${esc(g.ar)}</div><div class="g-meta">${g.n} escopo${g.n > 1 ? 's' : ''} · ${usdS(g.cost)} · ${nf0.format(g.pob)} POB·dia</div></div>
+      </div></div>`;
+    if (collapsed) {
+      const cnt = Array(12).fill(0);
+      g.items.forEach(s => s.bm.forEach(i => cnt[i]++));
+      const mx = Math.max(...cnt, 1);
+      return `<div class="g-row g-grp">${lab}<div class="g-body collapsed">${cnt.map(c => `<i class="${c ? 'has' : ''}" style="--k:${c / mx}">${c || ''}</i>`).join('')}</div></div>`;
+    }
+    const { out, lanes } = pack(g.items);
+    return `<div class="g-row g-grp">${lab}<div class="g-body" style="height:${lanes * LH + BAR_TOP * 2 - 2}px">${out.map(o => barHTML(o.s, o.lane, multi)).join('')}</div></div>`;
+  }).join('');
+
+  $('#gmount').innerHTML = `<div class="g-inner">${head}${rows}</div>`;
+}
+
+/* ═══════════════ Tooltip ═══════════════ */
+const tip = $('#tip');
+let tipKey = '';
+
+function miniChart(s, mi) {
+  const arr = s.noPob ? s.c : s.pobd;
+  const mx = Math.max(...arr, 1);
+  return `<div class="mc">${arr.map((v, i) =>
+    `<div class="mc-c ${i === mi ? 'on' : ''}"><i style="height:${v > 0 ? Math.max(12, v / mx * 100) : 0}%"></i><span>${MES_INI[i]}</span></div>`).join('')}</div>`;
+}
+const fmtN = v => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(v);
+
+function tipHTML(s, mi) {
+  const cm = s.c[mi], pd = s.pobd[mi];
+  const badge = pd > 0 && cm > 0 ? 'POB e custo' : pd > 0 ? 'Só POB' : cm > 0 ? 'Só custo' : 'Sem atividade';
+  const sv = s.cs[mi], mt = s.cm[mi];
+  const pobRow = pd > 0
+    ? `<div class="r">${fmtN(s.q[mi])} POB × ${fmtN(s.d[mi])} dias<b>${nf0.format(pd)}</b></div>`
+    : `<div class="r muted">${s.noPob ? 'Sem POB cadastrado' : 'Sem POB neste mês'}</div>`;
+  return `<div style="--c:${colorOf(s)}">
+    <h4>${esc(s.n)}</h4>
+    <div class="sub"><span>${esc(s.ar)}</span><span>${nf0.format(s.totPob)} POB·dia · ${usd(s.totCost)}</span></div>
+    <div class="mh"><b>${MES_LONG[mi].toUpperCase()}</b><span class="badge">${badge}</span></div>
+    <div class="rw"><div><i class="dot"></i>${esc(s.unit.nome)}</div>${pobRow}</div>
+    <div class="rw cost"><div>Custo</div><div class="r"><b>${usd(cm)}</b></div></div>
+    ${cm > 0 ? `<div class="muted" style="margin:-4px 0 4px">Serviço ${usd(sv)} · Material ${usd(mt)}</div>` : ''}
+    ${miniChart(s, mi)}
+    <div class="muted" style="text-align:center">${s.noPob ? 'Custo' : 'POB·dia'} por mês</div>
+    <div class="tags">
+      <span class="tag">${esc(s.st)}</span><span class="tag">${esc(s.al)}</span><span class="tag">${esc(s.ct)}</span>
+      ${s.ta ? '<span class="tag ta">TA</span>' : ''}
+    </div>
+    ${s.noPob ? '<div class="note">Sem POB em nenhum mês — período estimado pelos meses com custo.</div>' : ''}
+    ${(!s.noPob && s.costOut > 0.5) ? `<div class="note">${usd(s.costOut)} de custo cai em meses sem POB (fora da barra).</div>` : ''}
+    <div class="hint">${marks.has(s.id) ? '★ No plano gerencial · clique para remover' : 'Clique na barra para marcar ★ no plano gerencial'}</div>
+  </div>`;
+}
+
+function placeTip(e) {
+  const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  if (x + w > innerWidth - 8) x = e.clientX - w - pad;
+  if (y + h > innerHeight - 8) y = Math.max(8, innerHeight - h - 8);
+  tip.style.left = Math.max(8, x) + 'px';
+  tip.style.top = y + 'px';
+}
+
+function bindGantt() {
+  const sc = $('#gscroll');
+  sc.addEventListener('mousemove', e => {
+    const bar = e.target.closest('.bar');
+    if (!bar) { tip.hidden = true; tipKey = ''; return; }
+    const body = bar.parentElement.getBoundingClientRect();
+    const mi = Math.min(11, Math.max(0, Math.floor((e.clientX - body.left) / body.width * 12)));
+    const key = bar.dataset.id + ':' + mi;
+    if (key !== tipKey) { tipKey = key; tip.innerHTML = tipHTML(BY_ID.get(bar.dataset.id), mi); }
+    tip.hidden = false; placeTip(e);
+  });
+  sc.addEventListener('mouseleave', () => { tip.hidden = true; tipKey = ''; });
+  sc.addEventListener('scroll', () => { tip.hidden = true; tipKey = ''; }, { passive: true });
+
+  sc.addEventListener('click', e => {
+    const lab = e.target.closest('.g-lab.clk');
+    if (lab) {
+      const ar = lab.dataset.ar;
+      state.collapsed.has(ar) ? state.collapsed.delete(ar) : state.collapsed.add(ar);
+      renderGantt(); return;
+    }
+    const bar = e.target.closest('.bar');
+    if (bar) {
+      const s = BY_ID.get(bar.dataset.id);
+      const was = marks.has(s.id);
+      setMark(s.id, !was);
+      tip.hidden = true; tipKey = '';
+      refresh();
+      toast(was ? 'Removido do plano gerencial' : '★ Marcado no plano gerencial', () => { setMark(s.id, was); refresh(); });
+    }
+  });
+
+  $('#modeCtl').addEventListener('click', e => {
+    const b = e.target.closest('[data-mode]'); if (!b) return;
+    state.mode = b.dataset.mode; refresh();
+  });
+  $('#colorBy').addEventListener('change', e => { state.colorBy = e.target.value; refresh(); });
+  $('#sortAreas').addEventListener('change', e => { state.sortAreas = e.target.value; refresh(); });
+  $('#btnNoPob').addEventListener('click', () => { state.noPob = !state.noPob; refresh(); });
+  $('#btnCollapse').addEventListener('click', () => { ganttList().forEach(s => state.collapsed.add(s.ar)); renderGantt(); });
+  $('#btnExpand').addEventListener('click', () => { state.collapsed.clear(); renderGantt(); });
+  $('#btnPrint').addEventListener('click', () => window.print());
+}
+
+/* ═══════════════ Marcação ═══════════════ */
+function setMark(id, on) { on ? marks.add(id) : marks.delete(id); saveMarks(); }
+
+let toastTimer;
+function toast(msg, undo) {
+  const el = $('#toast');
+  el.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button type="button">Desfazer</button>' : ''}`;
+  el.hidden = false;
+  if (undo) $('button', el).onclick = () => { undo(); el.hidden = true; };
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 5000);
+}
+
+/* ═══════════════ Aba Escopos ═══════════════ */
+const COLS = [
+  { k: 'marc',  t: '★',            sort: s => marks.has(s.id) ? 1 : 0, w: 40 },
+  { k: 'unit',  t: 'Unidade',      sort: s => s.unit.nome },
+  { k: 'ar',    t: 'Coordenação',  sort: s => s.ar },
+  { k: 'n',     t: 'Escopo',       sort: s => s.n },
+  { k: 'st',    t: 'Status',       sort: s => STATUS_LIST.indexOf(s.st) },
+  { k: 'al',    t: 'Alocação',     sort: s => s.al },
+  { k: 'ct',    t: 'Categoria',    sort: s => s.ct },
+  { k: 'per',   t: 'Período (meses)', sort: s => s.first * 100 + s.last },
+  { k: 'pob',   t: 'POB·dia',      sort: s => s.totPob, num: true },
+  { k: 'custo', t: 'Custo (US$)',  sort: s => s.totCost, num: true },
+];
+
+function tableList() {
+  const m = state.tbl.m;
+  const col = COLS.find(c => c.k === state.tbl.k);
+  const list = S.filter(s => passFilters(s) && (m === 'todos' || (m === 'sim') === marks.has(s.id)));
+  list.sort((a, b) => {
+    const x = col.sort(a), y = col.sort(b);
+    const r = (typeof x === 'string') ? collator.compare(x, y) : x - y;
+    return (r || collator.compare(a.n, b.n)) * state.tbl.dir;
+  });
+  return list;
+}
+
+function stripHTML(s) {
+  const on = new Set(s.bm);
+  return `<span class="strip" title="${s.bm.map(i => MES[i]).join(', ')}${s.noPob ? ' (sem POB — meses com custo)' : ''}">${MES.map((m, i) => `<i class="${on.has(i) ? (s.noPob ? 'np' : 'on') : ''}"></i>`).join('')}</span>`;
+}
+
+function renderTable() {
+  const list = tableList();
+  const filtered = S.filter(s => passFilters(s));
+  const mk = filtered.filter(s => marks.has(s.id)).length;
+  $('#kpisT').innerHTML = kpiHTML(filtered, `<b>${mk}</b> marcados`);
+  $('#tInfo').innerHTML = `<span><b>${markedCount()}</b> marcado${markedCount() === 1 ? '' : 's'} no plano</span> · <span><b>${nf0.format(list.length)}</b> exibidos de ${nf0.format(S.length)}</span>`;
+  $('#tMarc').value = state.tbl.m;
+
+  const th = COLS.map(c => `<th class="${c.num ? 'num' : ''}" data-k="${c.k}" ${c.w ? `style="width:${c.w}px"` : ''}>${c.t}${state.tbl.k === c.k ? `<span class="ar">${state.tbl.dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('');
+  const rows = list.map(s => `<tr class="${marks.has(s.id) ? 'is-marked' : ''}" data-id="${s.id}">
+    <td><label class="star"><input type="checkbox" ${marks.has(s.id) ? 'checked' : ''} aria-label="Marcar para o plano gerencial"><span>★</span></label></td>
+    <td><span class="u-chip">${esc(s.unit.nome)}</span></td>
+    <td>${esc(s.ar)}</td>
+    <td class="nm">${esc(s.n)}${s.ta ? '<span class="ta-b">TA</span>' : ''}</td>
+    <td><span class="pill-st ${s.stKey}">${esc(s.st)}</span></td>
+    <td>${esc(s.al)}</td>
+    <td>${esc(s.ct)}</td>
+    <td>${stripHTML(s)}</td>
+    <td class="num">${s.noPob ? '<span style="color:var(--ink-3)">—</span>' : nf0.format(s.totPob)}</td>
+    <td class="num">${nf0.format(Math.round(s.totCost))}</td>
+  </tr>`).join('');
+  $('#tbl').innerHTML = `<thead><tr>${th}</tr></thead><tbody>${rows || `<tr><td colspan="${COLS.length}"><div class="empty">Nenhum escopo para os filtros atuais.</div></td></tr>`}</tbody>`;
+}
+
+function bindTable() {
+  const tbl = $('#tbl');
+  tbl.addEventListener('change', e => {
+    const tr = e.target.closest('tr[data-id]'); if (!tr) return;
+    setMark(tr.dataset.id, e.target.checked);
+    tr.classList.toggle('is-marked', e.target.checked);
+    updateCounters();
+    // se estiver filtrando por marcados/não marcados, mantém a linha até o próximo refresh
+  });
+  tbl.addEventListener('click', e => {
+    const th = e.target.closest('th[data-k]');
+    if (th) {
+      const k = th.dataset.k;
+      if (state.tbl.k === k) state.tbl.dir *= -1; else { state.tbl.k = k; state.tbl.dir = (k === 'pob' || k === 'custo' || k === 'marc') ? -1 : 1; }
+      renderTable();
+    }
+  });
+  $('#tMarc').addEventListener('change', e => { state.tbl.m = e.target.value; renderTable(); });
+
+  const bulk = (on, ids) => { ids.forEach(id => on ? marks.add(id) : marks.delete(id)); saveMarks(); refresh(); };
+  $('#btnMarkAll').addEventListener('click', () => {
+    const ids = S.filter(s => passFilters(s)).map(s => s.id);
+    if (ids.length > 150 && !confirm(`Marcar ${ids.length} escopos filtrados para o plano gerencial?`)) return;
+    bulk(true, ids);
+  });
+  $('#btnUnmarkAll').addEventListener('click', () => bulk(false, S.filter(s => passFilters(s)).map(s => s.id)));
+  $('#btnTop').addEventListener('click', () => {
+    const n = Math.max(1, parseInt($('#topN').value, 10) || 10);
+    const ids = S.filter(s => passFilters(s)).sort((a, b) => b.totCost - a.totCost).slice(0, n).map(s => s.id);
+    bulk(true, ids);
+    toast(`★ ${ids.length} escopos de maior custo marcados`);
+  });
+  $('#btnClear').addEventListener('click', () => {
+    if (!markedCount()) return;
+    if (confirm(`Limpar toda a seleção (${markedCount()} escopos marcados)? Exporte antes se quiser guardá-la.`)) { marks.clear(); saveMarks(); refresh(); }
+  });
+
+  $('#btnExpJson').addEventListener('click', () => {
+    const itens = S.filter(s => marks.has(s.id)).map(s => ({ id: s.id, ativo: ASSETS[s.a].nome, unidade: s.unit.nome, coordenacao: s.ar, escopo: s.n }));
+    // preserva ids marcados que não existem mais na planilha atual
+    const extras = [...marks].filter(id => !BY_ID.has(id)).map(id => ({ id }));
+    download(`selecao_plano_${stamp()}.json`, JSON.stringify({ versao: 1, fonte: D.meta.fonte, exportado_em: new Date().toISOString(), marcados: itens.concat(extras) }, null, 2), 'application/json');
+  });
+  $('#btnImp').addEventListener('click', () => $('#fileImp').click());
+  $('#fileImp').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      const ids = (j.marcados || []).map(x => typeof x === 'string' ? x : x.id).filter(Boolean);
+      const found = ids.filter(id => BY_ID.has(id)).length;
+      if (!confirm(`Importar ${ids.length} escopos (${found} encontrados nesta versão da planilha)?\nA seleção atual (${markedCount()}) será substituída.`)) return;
+      marks = new Set(ids); saveMarks(); refresh();
+      toast(`Seleção importada: ${found} escopos`);
+    } catch (err) { alert('Arquivo inválido: ' + err.message); }
+  });
+  $('#btnExpCsv').addEventListener('click', exportCSV);
+}
+
+function updateCounters() {
+  $('#nMarcTab').textContent = markedCount();
+  const filtered = S.filter(s => passFilters(s));
+  $('#tInfo').innerHTML = `<span><b>${markedCount()}</b> marcado${markedCount() === 1 ? '' : 's'} no plano</span> · <span><b>${nf0.format($$('#tbl tbody tr[data-id]').length)}</b> exibidos de ${nf0.format(S.length)}</span>`;
+  $('#kpisT').innerHTML = kpiHTML(filtered, `<b>${filtered.filter(s => marks.has(s.id)).length}</b> marcados`);
+}
+
+const stamp = () => new Date().toISOString().slice(0, 10);
+function download(name, text, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: mime + ';charset=utf-8' }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function exportCSV() {
+  const rows = S.filter(s => marks.has(s.id));
+  if (!rows.length) { toast('Nenhum escopo marcado para exportar'); return; }
+  const dec = v => String(Math.round(v * 100) / 100).replace('.', ',');
+  const cell = v => { v = String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const head = ['Ativo', 'Unidade', 'Coordenação', 'Escopo', 'Status', 'Alocação de custo', 'Categoria', 'TA', 'Meses com POB', 'POB·dia', 'Custo total (US$)']
+    .concat(MES.map(m => 'POB·dia ' + m), MES.map(m => 'Custo ' + m));
+  const lines = rows.map(s => [ASSETS[s.a].nome, s.unit.nome, s.ar, s.n, s.st, s.al, s.ct, s.ta ? 'Sim' : '',
+    s.noPob ? '(sem POB)' : s.bm.map(i => MES[i]).join(' '), dec(s.totPob), dec(s.totCost)]
+    .concat(s.pobd.map(dec), s.c.map(dec)).map(cell).join(';'));
+  download(`plano_gerencial_${stamp()}.csv`, '﻿' + [head.map(cell).join(';')].concat(lines).join('\r\n'), 'text/csv');
+}
+
+/* ═══════════════ Orquestração ═══════════════ */
+function setTab(t) {
+  state.tab = t;
+  $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('#tab-gantt').hidden = t !== 'gantt';
+  $('#tab-escopos').hidden = t !== 'escopos';
+  tip.hidden = true;
+  refresh();
+}
+
+function refresh() {
+  $('#nMarcTab').textContent = markedCount();
+  $('#colorBy').value = state.colorBy;
+  $('#sortAreas').value = state.sortAreas;
+  if (state.tab === 'gantt') renderGantt(); else renderTable();
+}
+
+function init() {
+  $('#meta').textContent = `Fonte: ${D.meta.fonte} · gerado em ${D.meta.gerado_em} · ${nf0.format(D.meta.total_considerados)} de ${nf0.format(D.meta.total_planilha)} escopos (Aprovado, Em análise e Aprovação pendente)`;
+  $$('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+  renderFilters(); bindFilters(); bindGantt(); bindTable();
+  refresh();
+}
+init();
+})();
+</script>
+</body>
+</html>
