@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organograma da Coordenação de Projetos</title>
+<meta name="claude:search" content="Organograma hierárquico da Coordenação de Projetos, com cinco frentes (estudos de engenharia, gerenciamento de projetos, construção, planejamento e suporte/materiais/compras) e as pessoas de cada uma. Mostra o vínculo de cada pessoa (PRIO, terceiro ou consultor) e uma matriz de cobertura por ativo. Visual de árvore em cartões, com tema claro e escuro. Também pode ser chamado de organization chart ou estrutura da equipe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+/* Layout: visão da gerência no topo, depois a árvore da Coordenação de Projetos (raiz, cinco frentes, pessoas empilhadas). Tema escuro único, na linha do organograma da gerência. */
+:root {
+  --bg: #0f0d1f;
+  --surface: #1d1b36;
+  --ink: #ffffff;
+  --muted: #a9a7c4;
+  --line: #5d5a85;
+  --accent: #7ed957;
+  --accent-bg: #1f3d22;
+  --prio: #7ed957;
+  --terc: #f0955c;
+  --cons: #a99ae6;
+  --tbc: #9a9bb0;
+  --chip: #2c2a4d;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.page { max-width: 1240px; margin: 0 auto; padding: 32px 20px 56px; }
+
+header h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1.15;
+  margin: 0 0 6px;
+  text-wrap: balance;
+}
+header p { margin: 0; color: var(--muted); }
+
+/* Legenda com contagem */
+.legend {
+  display: flex; flex-wrap: wrap; gap: 8px 20px;
+  margin: 22px 0 36px; padding: 0; list-style: none;
+  font-size: 13px;
+}
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend .sw { width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
+.legend .sw.dashed { background: transparent; border: 2px dashed var(--c); }
+.legend b { font-variant-numeric: tabular-nums; }
+.legend .total { margin-left: auto; color: var(--muted); }
+
+.prio { --c: var(--prio); }
+.terc { --c: var(--terc); }
+.cons { --c: var(--cons); }
+.tbc  { --c: var(--tbc); }
+
+/* Visão da gerência */
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+.mgmt { margin: 28px 0 44px; }
+.mgmt .label { font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.mgmt .gerente { width: 380px; max-width: 100%; margin: 0 auto; }
+.mgmt .meta { text-align: center; font-size: 13px; margin: 8px 0 0; color: var(--ink); }
+.mgmt .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; list-style: none; margin: 0; padding: 0; }
+.mgmt .pair > li { position: relative; padding-top: 26px; }
+.mgmt .pair > li::before { content: ""; position: absolute; top: 0; left: -8px; right: -8px; border-top: 2px solid var(--line); }
+.mgmt .pair > li:first-child::before { left: 50%; }
+.mgmt .pair > li:last-child::before { right: 50%; }
+.mgmt .pair > li::after { content: ""; position: absolute; top: 0; left: 50%; height: 26px; border-left: 2px solid var(--line); }
+.mgmt .coord { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; display: flex; align-items: center; gap: 14px; }
+.mgmt .coord.here { border: 2px solid var(--accent); }
+.mgmt .coord .avatar { width: 46px; height: 46px; font-size: 15px; }
+.mgmt .coord .t { font-weight: 600; }
+.mgmt .coord .s { font-size: 13px; color: var(--muted); }
+.mgmt .coord-label { font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.mgmt .note { margin: 8px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
+.mgmt .note b { color: var(--ink); }
+.mgmt .gstub { width: 2px; height: 22px; background: var(--line); margin: 12px auto 0; }
+@media (max-width: 899px) {
+  .mgmt .gerente { width: auto; }
+  .mgmt .pair { grid-template-columns: 1fr; }
+  .mgmt .pair > li::before, .mgmt .pair > li::after { display: none; }
+  .mgmt .pair > li { padding-top: 0; }
+}
+
+/* Árvore */
+.scroller { overflow-x: auto; padding-bottom: 8px; }
+.tree { min-width: 1080px; }
+.root {
+  width: 380px; margin: 0 auto;
+  display: flex; align-items: center; gap: 14px;
+  background: var(--accent-bg); color: var(--ink);
+  border: 2px solid var(--accent); border-radius: 8px; padding: 12px 18px;
+}
+.avatar {
+  flex: none; width: 52px; height: 52px; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 2px solid var(--accent); background: var(--surface);
+  font-family: var(--font-display); font-weight: 600; font-size: 17px; color: var(--accent);
+}
+.root .t { font-family: var(--font-display); font-weight: 600; font-size: 19px; line-height: 1.2; }
+.root .s { font-size: 14px; color: var(--muted); margin-top: 2px; }
+.stub { width: 2px; height: 26px; background: var(--line); margin: 0 auto; }
+
+.branches {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px;
+  list-style: none; margin: 0; padding: 0;
+}
+.branch { position: relative; padding-top: 26px; }
+.branch::before {
+  content: ""; position: absolute; top: 0; left: -8px; right: -8px;
+  border-top: 2px solid var(--line);
+}
+.branch:first-child::before { left: 50%; }
+.branch:last-child::before { right: 50%; }
+.branch::after {
+  content: ""; position: absolute; top: 0; left: 50%; height: 26px;
+  border-left: 2px solid var(--line);
+}
+
+.area {
+  background: var(--surface); border: 2px solid var(--accent); border-radius: 8px;
+  padding: 10px 12px; min-height: 76px;
+}
+.area .num { font-size: 12px; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.area h2 {
+  font-family: var(--font-display); font-weight: 600; font-size: 17px; line-height: 1.2;
+  margin: 2px 0 4px; text-wrap: balance;
+}
+.area .count { font-size: 12px; color: var(--muted); }
+
+.people {
+  position: relative; list-style: none; margin: 0; padding: 18px 0 0;
+  display: grid; gap: 10px;
+}
+.people::before {
+  content: ""; position: absolute; top: 0; bottom: 14px; left: 50%;
+  border-left: 2px solid var(--line);
+}
+.person {
+  position: relative; z-index: 1;
+  background: var(--surface); border: 1px solid var(--line);
+  border-left: 5px solid var(--c); border-radius: 6px;
+  padding: 9px 11px 10px;
+}
+.person.tbc { border-left-style: dashed; border-left-width: 4px; }
+.person .name { font-weight: 600; line-height: 1.25; }
+.person .cargo { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.person .cargo.tbc { font-style: italic; }
+.person .vinc { font-size: 12px; font-weight: 500; color: var(--c); margin-top: 1px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.chip {
+  background: var(--chip); color: var(--ink);
+  font-size: 12px; line-height: 1.3; padding: 2px 8px; border-radius: 999px;
+}
+
+/* Matriz por ativo */
+section.matrix { margin-top: 56px; }
+section.matrix h2 {
+  font-family: var(--font-display); font-weight: 600; font-size: 22px; margin: 0 0 4px;
+}
+section.matrix > p { margin: 0 0 16px; color: var(--muted); max-width: 70ch; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+tr:last-child th, tr:last-child td { border-bottom: 0; }
+thead th {
+  font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--muted); background: var(--chip);
+}
+tbody th { font-weight: 600; white-space: nowrap; }
+td .who {
+  display: block; padding-left: 8px; border-left: 4px solid var(--c); margin-bottom: 4px;
+}
+td .who.tbc { border-left-style: dashed; }
+td .who small { color: var(--muted); }
+td .none { color: var(--muted); }
+
+section.notes { margin-top: 40px; }
+section.notes h2 { font-family: var(--font-display); font-weight: 600; font-size: 22px; margin: 0 0 8px; }
+section.notes ul { margin: 0; padding-left: 20px; max-width: 75ch; }
+section.notes li { margin-bottom: 6px; }
+
+/* Celular: árvore vertical com linha à esquerda */
+@media (max-width: 899px) {
+  .page { padding: 24px 16px 40px; }
+  .legend .total { margin-left: 0; width: 100%; }
+  .scroller { overflow: visible; }
+  .tree { min-width: 0; }
+  .root { width: auto; }
+  .stub { margin: 0 0 0 20px; height: 18px; }
+  .branches { grid-template-columns: 1fr; gap: 22px; margin-left: 20px; padding-left: 16px; border-left: 2px solid var(--line); }
+  .branch { padding-top: 0; }
+  .branch::before { top: 28px; left: -18px; right: auto; width: 18px; }
+  .branch:first-child::before { left: -18px; }
+  .branch:last-child::before { right: auto; }
+  .branch::after { display: none; }
+  .people { padding-top: 10px; margin-left: 12px; }
+  .people::before { left: -12px; bottom: 0; }
+  .person::before {
+    content: ""; position: absolute; left: -17px; top: 20px; width: 12px;
+    border-top: 2px solid var(--line);
+  }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <p class="eyebrow">Estrutura organizacional</p>
+    <h1>Coordenação de Projetos</h1>
+    <p>Gerência de Projetos Topside, em 11/12/2026. Cinco áreas e 17 pessoas.</p>
+  </header>
+
+  <section class="mgmt" aria-label="Posição na gerência">
+    <div class="label" style="text-align:center">Gerência</div>
+    <div class="root gerente">
+      <div class="avatar" aria-hidden="true">DA</div>
+      <div><div class="t">Debora Andrade</div><div class="s">Gerente</div></div>
+    </div>
+    <p class="meta">9 áreas · 26 pessoas</p>
+    <div class="gstub" aria-hidden="true"></div>
+    <ul class="pair">
+      <li>
+        <div class="coord-label">Coordenação de Projetos</div>
+        <div class="coord here">
+          <div class="avatar" aria-hidden="true">LR</div>
+          <div><div class="t">Lucas Ribas</div><div class="s">Coordenador</div></div>
+        </div>
+        <p class="note">5 áreas · 17 pessoas, detalhadas abaixo</p>
+      </li>
+      <li>
+        <div class="coord-label">Coordenação de Parada Programada</div>
+        <div class="coord">
+          <div class="avatar" aria-hidden="true">AT</div>
+          <div><div class="t">Antonio Toffano</div><div class="s">Coordenador</div></div>
+        </div>
+        <p class="note">4 áreas · 9 pessoas</p>
+      </li>
+    </ul>
+  </section>
+
+  <ul class="legend" aria-label="Legenda de vínculo">
+    <li class="prio"><span class="sw"></span><span><b>11</b> PRIO</span></li>
+    <li class="terc"><span class="sw"></span><span><b>5</b> Terceiros (4 Sandech, 1 Aldelia)</span></li>
+    <li class="cons"><span class="sw"></span><span><b>1</b> Consultor</span></li>
+    <li class="total">Contagem sem a coordenação</li>
+  </ul>
+
+  <div class="scroller">
+    <div class="tree">
+      <div class="root">
+        <div class="avatar" aria-hidden="true">LR</div>
+        <div><div class="t">Coordenação de Projetos</div><div class="s">Lucas Ribas, Coordenador</div></div>
+      </div>
+      <div class="stub" aria-hidden="true"></div>
+
+      <ul class="branches">
+        <li class="branch">
+          <div class="area">
+            <div class="num">1.1</div>
+            <h2>Estudos de Engenharia</h2>
+            <div class="count">3 pessoas</div>
+          </div>
+          <ul class="people">
+            <li class="person cons"><div class="name">Rafael Marinho</div><div class="cargo">Eng. de Projetos</div><div class="vinc">Consultor</div></li>
+            <li class="person terc"><div class="name">Everton Francioni</div><div class="cargo">Eng. de Projetos</div><div class="vinc">Terceiro, Sandech</div></li>
+            <li class="person terc"><div class="name">Luis Villela</div><div class="cargo tbc">Cargo a confirmar</div><div class="vinc">Terceiro, Sandech</div></li>
+          </ul>
+        </li>
+
+        <li class="branch">
+          <div class="area">
+            <div class="num">1.2</div>
+            <h2>Eng. de Gerenciamento de Projetos</h2>
+            <div class="count">5 pessoas</div>
+          </div>
+          <ul class="people">
+            <li class="person prio"><div class="name">Lenon Reis</div><div class="cargo">Eng. de Projetos</div><div class="vinc">PRIO</div><div class="chips"><span class="chip">Frade</span><span class="chip">Wahoo</span></div></li>
+            <li class="person prio"><div class="name">Mariana Silva</div><div class="cargo">Eng. de Projetos</div><div class="vinc">PRIO</div><div class="chips"><span class="chip">ABL</span></div></li>
+            <li class="person prio"><div class="name">Leonardo Angelim</div><div class="cargo">Eng. de Projetos</div><div class="vinc">PRIO</div><div class="chips"><span class="chip">ABL</span></div></li>
+            <li class="person prio"><div class="name">Josimar Mello</div><div class="cargo">Eng. de Projetos</div><div class="vinc">PRIO</div><div class="chips"><span class="chip">FPSO Peregrino</span><span class="chip">Peregrino A</span></div></li>
+            <li class="person prio"><div class="name">Alice dos Santos</div><div class="cargo">Eng. de Projetos</div><div class="vinc">PRIO</div><div class="chips"><span class="chip">TBD</span></div></li>
+          </ul>
+        </li>
+
+        <li class="branch">
+          <div class="area">
+            <div class="num">1.3</div>
+            <h2>Construção</h2>
+            <div class="count">2 pessoas</div>
+          </div>
+          <ul class="people">
+            <li class="person prio"><div class="name">Alberto Braz</div><div class="cargo">Eng. de Construção</div><div class="vinc">PRIO</div><div class="chips"><span class="chip">ABL</span></div></li>
+            <li class="person prio"><div class="name">Huericson Vinicius</div><div class="cargo">Eng. de Construção</div><div class="vinc">PRIO</div><div class="chips"><span class="chip">Peregrino</span><span class="chip">WHP-A/B/C</span></div></li>
+          </ul>
+        </li>
+
+        <li class="branch">
+          <div class="area">
+            <div class="num">1.4</div>
+            <h2>Eng. de Planejamento</h2>
+            <div class="count">5 pessoas</div>
+          </div>
+          <ul class="people">
+            <li class="person prio"><div class="name">Marcelly Antunes</div><div class="cargo">Eng. de Planejamento</div><div class="vinc">PRIO</div><div class="chips"><span class="chip">ABL</span></div></li>
+            <li class="person prio"><div class="name">Davi Soares</div><div class="cargo">Eng. de Planejamento</div><div class="vinc">PRIO</div><div class="chips"><span class="chip">Frade</span></div></li>
+            <li class="person prio"><div class="name">Lidiane Fernandes</div><div class="cargo">Eng. de Planejamento de Projetos</div><div class="vinc">PRIO</div><div class="chips"><span class="chip">Polvo</span><span class="chip">TBMT</span></div></li>
+            <li class="person prio"><div class="name">Marcos Paulo</div><div class="cargo tbc">Cargo a confirmar</div><div class="vinc">PRIO</div><div class="chips"><span class="chip">WHP-A/B/C</span></div></li>
+            <li class="person terc"><div class="name">Vinicius Mihailoff</div><div class="cargo">Eng. de Planejamento</div><div class="vinc">Terceiro, Sandech</div><div class="chips"><span class="chip">Polvo</span><span class="chip">TBMT</span><span class="chip">FPSO Peregrino</span></div></li>
+          </ul>
+        </li>
+
+        <li class="branch">
+          <div class="area">
+            <div class="num">1.5</div>
+            <h2>Suporte / Materiais / Compras</h2>
+            <div class="count">2 pessoas</div>
+          </div>
+          <ul class="people">
+            <li class="person terc"><div class="name">Augusto Ferraz</div><div class="cargo tbc">Cargo a confirmar</div><div class="vinc">Terceiro, Sandech</div><div class="chips"><span class="chip">RCs / Compras</span></div></li>
+            <li class="person terc"><div class="name">Ed Wilson</div><div class="cargo">Analista de Materiais</div><div class="vinc">Terceiro, Aldelia</div><div class="chips"><span class="chip">Materiais</span><span class="chip">Base Logística</span></div></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="matrix" aria-labelledby="m-title">
+    <h2 id="m-title">Quem atende cada ativo</h2>
+    <p>Alocação por ativo conforme o organograma atual. Estudos de Engenharia e Suporte não estão alocados por ativo e ficam fora da matriz.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Ativo</th>
+            <th scope="col">Gerenciamento de Projetos</th>
+            <th scope="col">Construção</th>
+            <th scope="col">Planejamento</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Frade</th>
+            <td><span class="who prio">Lenon Reis</span></td>
+            <td><span class="none">—</span></td>
+            <td><span class="who prio">Davi Soares</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Wahoo</th>
+            <td><span class="who prio">Lenon Reis</span></td>
+            <td><span class="none">—</span></td>
+            <td><span class="none">—</span></td>
+          </tr>
+          <tr>
+            <th scope="row">ABL</th>
+            <td><span class="who prio">Mariana Silva</span><span class="who prio">Leonardo Angelim</span></td>
+            <td><span class="who prio">Alberto Braz</span></td>
+            <td><span class="who prio">Marcelly Antunes</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Polvo</th>
+            <td><span class="none">—</span></td>
+            <td><span class="none">—</span></td>
+            <td><span class="who prio">Lidiane Fernandes</span><span class="who terc">Vinicius Mihailoff</span></td>
+          </tr>
+          <tr>
+            <th scope="row">TBMT</th>
+            <td><span class="none">—</span></td>
+            <td><span class="none">—</span></td>
+            <td><span class="who prio">Lidiane Fernandes</span><span class="who terc">Vinicius Mihailoff</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Peregrino</th>
+            <td><span class="who prio">Josimar Mello <small>(FPSO e Peregrino A)</small></span></td>
+            <td><span class="who prio">Huericson Vinicius <small>(WHP-A/B/C)</small></span></td>
+            <td><span class="who prio">Marcos Paulo <small>(WHP-A/B/C)</small></span><span class="who terc">Vinicius Mihailoff <small>(FPSO)</small></span></td>
+          </tr>
+          <tr>
+            <th scope="row">TBD</th>
+            <td><span class="who prio">Alice dos Santos</span></td>
+            <td><span class="none">—</span></td>
+            <td><span class="none">—</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="notes" aria-labelledby="n-title">
+    <h2 id="n-title">Para confirmar</h2>
+    <ul>
+      <li>Cargo de Luis Villela, Marcos Paulo e Augusto Ferraz: não consta no organograma anterior.</li>
+      <li>Sobrenomes diferentes entre a lista atual e o organograma anterior: Mariana Silva (Souza), Marcelly Antunes (Perazoli) e Augusto Ferraz (Aschoff, que aparece como Especialista de Planejamento em Materiais).</li>
+      <li>O organograma anterior tinha também Hugo Cantisano e João Cortat em Construção. Confirmar se saíram da equipe.</li>
+      <li>O organograma anterior mostra Vinicius Mihailoff também em Peregrino e WHP-A/B/C, e Huericson Vinicius em Peregrino e WHP-A/B/C. Confirmar se isso vale hoje.</li>
+      <li>Ed Wilson (Aldelia): confirmar se Aldelia é a empresa terceira, e a área de atuação de Estudos de Engenharia.</li>
+    </ul>
+  </section>
+</div>
+</body>
+</html>
