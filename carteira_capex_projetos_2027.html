@@ -36,6 +36,22 @@ h2 { font-family: var(--font-display); font-weight: 600; font-size: 22px; margin
 section { margin-top: 44px; }
 section > .lead { color: var(--muted); margin: 0 0 14px; max-width: 80ch; }
 
+.tip { position: fixed; z-index: 50; max-width: 440px; min-width: 240px; background: #0b0a18; border: 1px solid var(--accent); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; line-height: 1.35; box-shadow: 0 8px 24px rgb(0 0 0 / 55%); pointer-events: none; }
+.tip[hidden] { display: none; }
+.tip h4 { margin: 0 0 4px; font-family: var(--font-display); font-size: 14px; }
+.tip .sec { margin-top: 8px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.tip .sec.e { color: var(--accent); }
+.tip .sec.a { color: var(--aq); }
+.tip ul { list-style: none; margin: 3px 0 0; padding: 0; }
+.tip li { padding-left: 8px; border-left: 3px solid var(--accent); margin: 3px 0; }
+.tip .sec.a + ul li { border-left-color: var(--aq); }
+.tip li .sub { display: block; color: var(--muted); font-size: 11.5px; }
+.tip li.sobi { border-left-color: var(--bad); }
+.tip .fl { font-size: 11px; font-weight: 600; margin-left: 4px; }
+.tip .fl.s { color: var(--bad); }
+.tip .fl.d { color: var(--dp); }
+table.heat td.m[data-tip] { cursor: help; }
+table.heat td.m[data-tip]:focus-visible { outline-offset: -3px; }
 .criteria { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
 .criteria li { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
 .criteria b { color: var(--accent); font-weight: 600; }
@@ -71,6 +87,17 @@ details.rule ul { margin: 0; padding-left: 20px; }
 .kpi .l { font-size: 12px; color: var(--muted); margin-top: 4px; }
 .kpi.dp .v { color: var(--dp); }
 
+.legend.how { flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.legend.how li { align-items: center; color: var(--ink); }
+.legend.how li > span:last-child { color: var(--muted); }
+.legend.how li b { color: var(--ink); font-weight: 600; }
+.lg { position: relative; flex: none; width: 44px; height: 30px; border-radius: 6px; display: grid; place-items: center; background: rgb(126 217 87 / 55%); line-height: 1.05; text-align: center; color: var(--ink); }
+.lg b { font-size: 14px; }
+.lg small { font-size: 11px; display: block; }
+.lg.zero { background: rgb(240 180 92 / 25%); }
+.lg .dot { position: absolute; top: 3px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--bad); }
+.ramp { flex: none; width: 44px; height: 14px; border-radius: 4px; background: linear-gradient(90deg, rgb(126 217 87 / 12%), rgb(126 217 87 / 88%)); }
+.sw.sobbox { background: rgb(255 138 138 / 18%); border: 2px solid var(--bad); }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 12px; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
 .legend li { display: flex; align-items: center; gap: 8px; }
 .sw { width: 22px; height: 12px; border-radius: 3px; display: inline-block; }
@@ -147,6 +174,7 @@ tr.dprow td.proj { box-shadow: inset 3px 0 0 var(--dp); }
 </style>
 </head>
 <body>
+<div class="tip" id="tip" role="tooltip" hidden></div>
 <div class="page">
   <header>
     <p class="eyebrow">Gerência de Projetos Topside</p>
@@ -214,12 +242,13 @@ tr.dprow td.proj { box-shadow: inset 3px 0 0 var(--dp); }
 
   <section aria-labelledby="h-heat">
     <h2 id="h-heat">Carga mensal por engenheiro</h2>
-    <p class="lead">Cada célula mostra quantas atividades o engenheiro tem em execução no mês (com POB). O número menor, com sinal de mais, mostra as atividades que só têm custo no mês, ou seja, aquisição de material ou serviço. A cor segue a carga ponderada: execução vale 1 e o mês só de custo vale o peso escolhido acima.</p>
-    <ul class="legend">
-      <li><span class="sw e"></span>Execução: mês com POB</li>
-      <li><span class="sw a"></span>Aquisição: mês sem POB e com custo</li>
-      <li><span class="sw dpb">Desenv. Produção</span>Categoria Desenvolvimento de Produção</li>
-      <li><span class="sw sobd"></span>Célula com projeto sem orçamento aprovado</li>
+    <p class="lead">Cada linha é um engenheiro e cada coluna é um mês. Passe o mouse (ou toque) em uma célula para ver quais atividades estão por trás do número.</p>
+    <ul class="legend how" aria-label="Como ler as células">
+      <li><span class="lg"><b>3</b></span><span><b>Número grande:</b> atividades em execução no mês, ou seja, com POB.</span></li>
+      <li><span class="lg"><b>3</b><small>+2</small></span><span><b>+2 embaixo:</b> atividades que só têm custo no mês, em geral compra de material ou contratação de serviço.</span></li>
+      <li><span class="lg zero"><small>+2</small></span><span><b>Célula marrom:</b> mês sem nenhuma execução, só com custo.</span></li>
+      <li><span class="ramp"></span><span><b>Cor verde:</b> quanto mais forte, mais carregado o mês. Execução vale 1 e o mês só de custo vale o peso escolhido acima.</span></li>
+      <li><span class="lg"><b>2</b><i class="dot"></i></span><span><b>Ponto vermelho:</b> o mês tem projeto sem orçamento aprovado.</span></li>
     </ul>
     <div class="wrap"><table class="heat" id="heat"></table></div>
     <p class="note-small">A coluna CAPEX soma só as atividades fora da categoria Desenvolvimento da Produção. Cada linha da planilha é uma atividade em um ativo. Um mesmo projeto em plataformas diferentes (por exemplo, Atualização 800XA) aparece como atividades separadas.</p>
@@ -227,7 +256,7 @@ tr.dprow td.proj { box-shadow: inset 3px 0 0 var(--dp); }
 
   <section aria-labelledby="h-atv">
     <h2 id="h-atv">Carga mensal por ativo</h2>
-    <p class="lead">A mesma leitura do mapa anterior, agora por ativo: quantas atividades estão em execução (com POB) e quantas só têm custo em cada mês. Abaixo do nome do ativo estão os engenheiros que atendem as atividades, com a quantidade de cada um. Segue os mesmos filtros de categoria, peso e simulação.</p>
+    <p class="lead">A mesma leitura do mapa anterior, agora por ativo: quantas atividades estão em execução (com POB) e quantas só têm custo em cada mês. Abaixo do nome do ativo estão os engenheiros que atendem as atividades, com a quantidade de cada um. Passe o mouse em uma célula para ver as atividades do mês. Segue os mesmos filtros de categoria, peso e simulação, e as cores têm o mesmo significado do mapa por engenheiro.</p>
     <div class="wrap"><table class="heat" id="heatAtv"></table></div>
     <p class="note-small">Bravo é o ativo que a planilha chama de TBMT. Peregrino está dividido em FPSO e WHP-A, B e C, como na planilha.</p>
   </section>
@@ -247,6 +276,12 @@ tr.dprow td.proj { box-shadow: inset 3px 0 0 var(--dp); }
   <section aria-labelledby="h-cart">
     <h2 id="h-cart">Carteira de cada engenheiro</h2>
     <p class="lead">Atividades em ordem de início, com o período de execução e os meses só de custo. Passe o mouse sobre um mês para ver POB e custos.</p>
+    <ul class="legend">
+      <li><span class="sw e"></span>Execução: mês com POB</li>
+      <li><span class="sw a"></span>Aquisição: mês sem POB e com custo</li>
+      <li><span class="sw sobbox"></span>Contorno vermelho: sem orçamento aprovado</li>
+      <li><span class="sw dpb">Desenv. Produção</span>Faixa lilás na linha: Desenvolvimento da Produção</li>
+    </ul>
     <div id="cart"></div>
   </section>
 
@@ -339,7 +374,8 @@ function renderKpis(list) {
     (sob.length ? `<div class="kpi sob"><div class="v">${sob.length}</div><div class="l">sem orçamento aprovado (ABL), ${brl(capex(sob))}, sem Desenvolvimento da Produção, já somadas acima</div></div>` : '');
 }
 
-function heatHtml(groups, label, all, extra) {
+let TIPS = [];
+function heatHtml(groups, label, all, extra, mode) {
   let maxLoad = 0;
   const rows = groups.map(g => {
     const c = counts(g.its);
@@ -356,7 +392,12 @@ function heatHtml(groups, label, all, extra) {
   let h = `<thead><tr><th class="l sticky">${label}</th>` + MES.map(m => `<th>${m}</th>`).join('') + '<th>Atividades</th><th>CAPEX</th><th>Pico</th>' + (extra ? extra.head : '') + '</tr></thead><tbody>';
   rows.forEach(({g, c}) => {
     h += `<tr><th class="l sticky name" scope="row">${esc(g.n)}<small>${esc(g.s)}</small></th>` +
-      c.map((x, k) => `<td class="m" title="${MES[k]}: ${x.e} em execução, ${x.a} só com custo${x.s ? ` (${x.s} sem orçamento aprovado)` : ''}">${cell(x)}</td>`).join('') +
+      c.map((x, k) => {
+        if (!x.e && !x.a) return `<td class="m">${cell(x)}</td>`;
+        TIPS.push({t: `${g.n} · ${MES[ik(k)]}`, k, mode,
+          e: g.its.filter(i => i.st[k] === 'E'), a: g.its.filter(i => i.st[k] === '$')});
+        return `<td class="m" tabindex="0" data-tip="${TIPS.length - 1}">${cell(x)}</td>`;
+      }).join('') +
       `<td>${g.its.length}</td><td>${g.its.length ? brl(capex(g.its)) : '–'}</td><td>${g.its.length ? peakOf(c) : '–'}</td>${extra ? extra.cells(g) : ''}</tr>`;
   });
   h += '</tbody><tfoot><tr><td class="l sticky">Total</td>' +
@@ -369,10 +410,12 @@ const ATOT = {"ABL (Forte)": 80.04, "Bravo (TBMT)": 3.637, "Frade": 35.077, "FPS
 const ATAB = {'Frade':35.1,'ABL (Forte)':80.0,'Bravo (TBMT)':3.6,'Polvo A':1.7,'FPSO Peregrino':8.4,'WHP-A':2.8,'WHP-B':1.3,'WHP-C':1.0};
 const mi = (v, d) => 'US$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d}) + ' mi';
 const sgn = v => (v > 0.005 ? '+' : v < -0.005 ? '−' : '') + Math.abs(v).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const ik = k => k;
 const ATIVOS = ['Frade','ABL (Forte)','Bravo (TBMT)','Polvo A','FPSO Peregrino','WHP-A','WHP-B','WHP-C'];
 function renderHeat(list) {
+  TIPS = [];
   document.getElementById('heat').innerHTML = heatHtml(
-    ENGS.map(e => ({n: e.n, s: e.s, its: list.filter(i => i.owner === e.n)})), 'Engenheiro', list);
+    ENGS.map(e => ({n: e.n, s: e.s, its: list.filter(i => i.owner === e.n)})), 'Engenheiro', list, null, 'eng');
   document.getElementById('heatAtv').innerHTML = heatHtml(
     ATIVOS.map(a => {
       const its = list.filter(i => i.ativo === a);
@@ -380,7 +423,7 @@ function renderHeat(list) {
       its.forEach(i => { who[i.owner] = (who[i.owner] || 0) + 1; });
       const s = Object.entries(who).sort((x, y) => y[1] - x[1]).map(([n, q]) => `${n} (${q})`).join(', ') || 'sem atividades';
       return {n: a, s, its};
-    }), 'Ativo', list);
+    }), 'Ativo', list, null, 'ativo');
   renderConf(list);
 }
 
@@ -454,6 +497,35 @@ function renderCart(list) {
   });
   document.getElementById('cart').innerHTML = h;
 }
+
+const tipEl = document.getElementById('tip');
+function tipHtml(d) {
+  const li = (i, kind) => {
+    const m = i.mm[d.k];
+    const detail = kind === 'e'
+      ? `POB ${m[0]} pessoa${m[0] === 1 ? '' : 's'} por ${m[1]} dia${m[1] === 1 ? '' : 's'}${m[2] + m[3] >= 1 ? '; custo ' + brlFull(m[2] + m[3]) : ''}`
+      : `Custo no mês ${brlFull(m[2] + m[3])}`;
+    const where = d.mode === 'ativo' ? i.owner : i.ativo;
+    return `<li class="${i.src === 'sob' ? 'sobi' : ''}">${esc(i.nome)}${i.src === 'sob' ? '<span class="fl s">sem orçamento aprovado</span>' : ''}${i.dp ? '<span class="fl d">Desenv. Produção</span>' : ''}<span class="sub">${esc(where)} · ${detail}</span></li>`;
+  };
+  return `<h4>${esc(d.t)}</h4>` +
+    (d.e.length ? `<div class="sec e">Em execução (${d.e.length})</div><ul>${d.e.map(i => li(i, 'e')).join('')}</ul>` : '') +
+    (d.a.length ? `<div class="sec a">Só com custo, sem POB (${d.a.length})</div><ul>${d.a.map(i => li(i, 'a')).join('')}</ul>` : '');
+}
+function showTip(td) {
+  const d = TIPS[+td.dataset.tip]; if (!d) return;
+  tipEl.innerHTML = tipHtml(d); tipEl.hidden = false;
+  const r = td.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  let x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+  let y = r.bottom + 8; if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 8);
+  tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px';
+}
+const hideTip = () => { tipEl.hidden = true; };
+document.addEventListener('mouseover', e => { const td = e.target.closest && e.target.closest('td[data-tip]'); td ? showTip(td) : hideTip(); });
+document.addEventListener('focusin', e => { const td = e.target.closest && e.target.closest('td[data-tip]'); td ? showTip(td) : hideTip(); });
+document.addEventListener('focusout', hideTip);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+window.addEventListener('scroll', hideTip, {passive: true});
 
 function render() {
   const withSim = assign(st.sim, st.sob);
