@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carteira CAPEX 2027 por engenheiro</title>
+<meta name="claude:search" content="Painel com a carteira de projetos e grandes manutenções de perfil CAPEX previstos para 2027, separada por engenheiro de projeto. Mostra um mapa de calor da carga mensal (meses de execução com POB e meses só de custo), a lista de projetos de cada engenheiro em linha do tempo e a distinção dos projetos de Desenvolvimento da Produção. Também pode ser chamado de dashboard de carga de trabalho ou portfólio de projetos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+/* Layout: cabeçalho com critérios, faixa de indicadores, mapa de calor engenheiro x mês, depois carteira de cada engenheiro em linha do tempo. Tema escuro único, na linha do organograma da coordenação. */
+:root {
+  --bg: #0f0d1f;
+  --surface: #1d1b36;
+  --surface-2: #26244a;
+  --ink: #ffffff;
+  --muted: #a9a7c4;
+  --line: #3f3d68;
+  --accent: #7ed957;
+  --aq: #f0b45c;
+  --bad: #ff8a8a;
+  --dp: #a99ae6;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.45; }
+.page { max-width: 1280px; margin: 0 auto; padding: 32px 20px 56px; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 1.15; margin: 0 0 6px; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 22px; margin: 0 0 4px; }
+.sub { color: var(--muted); margin: 0; max-width: 80ch; }
+section { margin-top: 44px; }
+section > .lead { color: var(--muted); margin: 0 0 14px; max-width: 80ch; }
+
+.criteria { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.criteria li { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+.criteria b { color: var(--accent); font-weight: 600; }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin: 24px 0 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.controls .grp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.controls .lbl { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { font: inherit; background: transparent; color: var(--ink); border: 0; padding: 6px 12px; cursor: pointer; border-right: 1px solid var(--line); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #0f0d1f; font-weight: 600; }
+.seg button:hover:not([aria-pressed="true"]) { background: var(--surface-2); }
+input[type=range] { accent-color: var(--accent); width: 140px; }
+output { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 2.5em; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.controls.sim { margin-top: 12px; }
+.chk { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.chk input { accent-color: var(--aq); width: 16px; height: 16px; }
+.chk small { color: var(--muted); }
+.simnote { margin: 0; color: var(--muted); font-size: 12px; max-width: 60ch; }
+details.rule { margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; }
+details.rule summary { cursor: pointer; font-weight: 500; }
+details.rule p { margin: 10px 0 6px; color: var(--muted); max-width: 80ch; }
+details.rule ul { margin: 0; padding-left: 20px; }
+.criteria li.sobchip { border-color: var(--bad); }
+.criteria li.sobchip b { color: var(--bad); }
+.kpi.sob .v { color: var(--bad); }
+.kpi.sob { border-color: var(--bad); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 20px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.kpi .v { font-family: var(--font-display); font-weight: 600; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kpi .l { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.kpi.dp .v { color: var(--dp); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 12px; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.sw { width: 22px; height: 12px; border-radius: 3px; display: inline-block; }
+.sw.e { background: var(--accent); }
+.sw.a { background: repeating-linear-gradient(135deg, var(--aq) 0 3px, transparent 3px 6px); border: 1px solid var(--aq); }
+.sw.sobd { width: 10px; height: 10px; border-radius: 50%; background: var(--bad); }
+.sw.dpb { width: auto; height: auto; padding: 0 7px; font-size: 11px; font-weight: 600; background: transparent; border: 1px solid var(--dp); color: var(--dp); border-radius: 999px; }
+
+.wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: center; }
+tr:last-child > * { border-bottom: 0; }
+thead th { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); background: var(--surface-2); }
+.l { text-align: left; }
+.sticky { position: sticky; left: 0; background: var(--surface); z-index: 1; }
+thead .sticky { background: var(--surface-2); }
+
+table.conf { min-width: 760px; }
+table.conf tfoot td { background: var(--surface-2); font-weight: 600; }
+table.heat { min-width: 900px; }
+table.heat td.m { min-width: 56px; }
+table.heat td.m .c { display: grid; place-items: center; height: 38px; border-radius: 6px; margin: 0 1px; background: rgb(126 217 87 / calc(var(--lvl) * 88%)); color: var(--ink); line-height: 1.1; }
+table.heat td.m .c.z { background: transparent; color: var(--muted); }
+table.heat td.m .c.hi { color: #0f0d1f; }
+table.heat td.m .c b { font-size: 15px; }
+table.heat td.m .c small { font-size: 11px; opacity: .9; }
+table.heat td.m .c { position: relative; }
+table.heat td.m .c i.dot { position: absolute; top: 3px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--bad); }
+table.heat td.m .c.aqonly { background: rgb(240 180 92 / calc(var(--lvl) * 70%)); }
+table.heat .name { font-weight: 600; white-space: nowrap; }
+table.heat .name small { display: block; font-weight: 400; color: var(--muted); }
+table.heat tfoot td { background: var(--surface-2); font-weight: 600; }
+.note-small { font-size: 12px; color: var(--muted); margin: 10px 0 0; max-width: 90ch; }
+
+details.eng { margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+details.eng > summary { list-style: none; cursor: pointer; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
+details.eng > summary::-webkit-details-marker { display: none; }
+details.eng > summary::before { content: "▸"; color: var(--accent); width: 1em; transition: transform .15s; }
+details.eng[open] > summary::before { transform: rotate(90deg); }
+details.eng .nm { font-family: var(--font-display); font-weight: 600; font-size: 18px; }
+details.eng .meta { color: var(--muted); font-size: 13px; }
+details.eng .meta b { color: var(--ink); font-weight: 600; }
+details.eng .body { padding: 0 8px 12px; }
+.empty { padding: 4px 16px 16px; color: var(--muted); }
+
+table.gantt { min-width: 1060px; }
+table.gantt td.proj { text-align: left; min-width: 260px; }
+table.gantt td.proj .t { font-weight: 500; }
+table.gantt td.proj .b { margin-top: 3px; display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { font-size: 11px; line-height: 1.5; padding: 0 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.tag.sim { border-color: var(--aq); color: var(--aq); font-weight: 600; }
+.tag.pp { border-color: var(--accent); color: var(--accent); }
+.sol { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.tag.sob { border-color: var(--bad); color: var(--bad); font-weight: 600; }
+.tag.dp { border-color: var(--dp); color: var(--dp); font-weight: 600; }
+.fora { display: block; font-size: 11px; color: var(--dp); }
+table.gantt td.v.out { color: var(--muted); }
+table.gantt td.v { white-space: nowrap; text-align: right; }
+table.gantt td.g { width: 42px; padding: 7px 2px; }
+.cell { display: block; height: 20px; border-radius: 3px; }
+.cell.e { background: var(--accent); }
+.cell.e.sob { background: rgb(255 138 138 / 18%); border: 2px solid var(--bad); }
+.cell.a.sob { background: repeating-linear-gradient(135deg, var(--bad) 0 3px, transparent 3px 6px); border: 1px solid var(--bad); }
+.cell.a { background: repeating-linear-gradient(135deg, var(--aq) 0 3px, transparent 3px 6px); border: 1px solid var(--aq); }
+tr.sobrow td.proj { box-shadow: inset 3px 0 0 var(--bad); background: rgb(255 138 138 / 6%); }
+tr.sobrow.dprow td.proj { box-shadow: inset 3px 0 0 var(--bad), inset 6px 0 0 var(--dp); }
+tr.dprow td.proj { box-shadow: inset 3px 0 0 var(--dp); }
+
+.notes ul { margin: 0; padding-left: 20px; max-width: 90ch; }
+.notes li { margin-bottom: 8px; }
+.foot { margin-top: 40px; color: var(--muted); font-size: 12px; }
+@media (max-width: 899px) { .page { padding: 24px 16px 40px; } h1 { font-size: 26px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <p class="eyebrow">Gerência de Projetos Topside</p>
+    <h1>Carteira CAPEX 2027 por engenheiro</h1>
+    <p class="sub">Projetos e grandes manutenções (incluindo Parada Programada) de perfil CAPEX, com a carga de cada engenheiro de projeto mês a mês. Base: planilha Atividades de 11/12/2026.</p>
+    <ul class="criteria" aria-label="Critérios do filtro">
+      <li><b>Área requisitante:</b> Projetos, Grandes Manutenções e Parada Programada</li>
+      <li><b>Alocação de custo:</b> CAPEX</li>
+      <li><b>Status:</b> Aprovado, Aprovação Pendente e Em Análise</li>
+      <li><b>Engenheiro:</b> o solicitante; se não for da equipe, o do ativo</li>
+      <li><b>Total de CAPEX:</b> sem Desenvolvimento da Produção</li>
+      <li class="sobchip"><b>ABL sem orçamento aprovado:</b> 13 projetos da planilha Projetos ABL</li>
+    </ul>
+  </header>
+
+  <div class="controls" role="group" aria-label="Filtros da visão">
+    <div class="grp">
+      <span class="lbl" id="lblcat">Categoria</span>
+      <div class="seg" role="group" aria-labelledby="lblcat">
+        <button type="button" data-f="todos" aria-pressed="true">Todas</button>
+        <button type="button" data-f="dp" aria-pressed="false">Desenvolvimento da Produção</button>
+        <button type="button" data-f="demais" aria-pressed="false">Demais categorias</button>
+      </div>
+    </div>
+    <div class="grp">
+      <label class="lbl" for="peso">Peso do mês só de custo</label>
+      <input type="range" id="peso" min="0" max="1" step="0.25" value="0.5">
+      <output id="pesoOut" for="peso">0,5</output>
+    </div>
+  </div>
+
+  <div class="controls sim" role="group" aria-label="Projetos sem orçamento">
+    <div class="grp">
+      <span class="lbl" id="lblsob">ABL sem orçamento aprovado</span>
+      <div class="seg" role="group" aria-labelledby="lblsob">
+        <button type="button" data-sob="1" aria-pressed="true">Incluir</button>
+        <button type="button" data-sob="0" aria-pressed="false">Ocultar</button>
+      </div>
+    </div>
+    <p class="simnote">Projetos que o ABL quer fazer e que não têm orçamento aprovado. Aparecem em vermelho e entram na carga dos engenheiros quando incluídos.</p>
+  </div>
+  <div class="controls sim" role="group" aria-label="Simulação">
+    <div class="grp">
+      <span class="lbl" id="lblsim">Simular na carteira</span>
+      <label class="chk"><input type="checkbox" data-sim="mnt"> Manutenção <small id="n-mnt"></small></label>
+      <label class="chk"><input type="checkbox" data-sim="nav"> Naval <small id="n-nav"></small></label>
+      <label class="chk"><input type="checkbox" data-sim="con"> Construção <small id="n-con"></small></label>
+    </div>
+    <p class="simnote">Atividades CAPEX aprovadas ou em análise dessas áreas passam a contar para os engenheiros de projeto, só nesta simulação.</p>
+  </div>
+  <details class="rule">
+    <summary>Como cada atividade é atribuída a um engenheiro</summary>
+    <p>Quando o solicitante é um dos engenheiros de projeto, a atividade fica com ele. Nos demais casos, a atividade vai para o engenheiro do ativo, exceto onde a coordenação definiu outro:</p>
+    <ul>
+      <li><b>Definido pela coordenação:</b> UMS - Afretamento fica com Mariana Souza</li>
+      <li><b>Frade:</b> Lenon Reis</li>
+      <li><b>ABL (Forte):</b> Mariana Souza ou Leonardo Angelim, sempre a quem tem menor carga até aquele ponto</li>
+      <li><b>Bravo (TBMT) e Polvo A:</b> Lidiane Fernandes</li>
+      <li><b>FPSO Peregrino e WHP-A, B e C:</b> Josimar Mello</li>
+    </ul>
+    <p>Alice dos Santos (TBD) não recebe atividades, porque nenhuma é de TBD. As atividades atribuídas por ativo trazem o nome do solicitante abaixo do título.</p>
+  </details>
+
+  <div class="kpis" id="kpis" aria-live="polite"></div>
+
+  <section aria-labelledby="h-heat">
+    <h2 id="h-heat">Carga mensal por engenheiro</h2>
+    <p class="lead">Cada célula mostra quantas atividades o engenheiro tem em execução no mês (com POB). O número menor, com sinal de mais, mostra as atividades que só têm custo no mês, ou seja, aquisição de material ou serviço. A cor segue a carga ponderada: execução vale 1 e o mês só de custo vale o peso escolhido acima.</p>
+    <ul class="legend">
+      <li><span class="sw e"></span>Execução: mês com POB</li>
+      <li><span class="sw a"></span>Aquisição: mês sem POB e com custo</li>
+      <li><span class="sw dpb">Desenv. Produção</span>Categoria Desenvolvimento de Produção</li>
+      <li><span class="sw sobd"></span>Célula com projeto sem orçamento aprovado</li>
+    </ul>
+    <div class="wrap"><table class="heat" id="heat"></table></div>
+    <p class="note-small">A coluna CAPEX soma só as atividades fora da categoria Desenvolvimento da Produção. Cada linha da planilha é uma atividade em um ativo. Um mesmo projeto em plataformas diferentes (por exemplo, Atualização 800XA) aparece como atividades separadas.</p>
+  </section>
+
+  <section aria-labelledby="h-atv">
+    <h2 id="h-atv">Carga mensal por ativo</h2>
+    <p class="lead">A mesma leitura do mapa anterior, agora por ativo: quantas atividades estão em execução (com POB) e quantas só têm custo em cada mês. Abaixo do nome do ativo estão os engenheiros que atendem as atividades, com a quantidade de cada um. Segue os mesmos filtros de categoria, peso e simulação.</p>
+    <div class="wrap"><table class="heat" id="heatAtv"></table></div>
+    <p class="note-small">Bravo é o ativo que a planilha chama de TBMT. Peregrino está dividido em FPSO e WHP-A, B e C, como na planilha.</p>
+  </section>
+
+  <section aria-labelledby="h-conf">
+    <h2 id="h-conf">Conferência do CAPEX por ativo</h2>
+    <p class="lead">O painel só traz Projetos, Grandes Manutenções e Parada Programada. A coluna de total do ativo soma o CAPEX de todas as áreas, sem recusados, sem Desenvolvimento da Produção e sem o Upgrade do PAGA, e é a que se compara com a tabela Custo Total por Ativo. Essa coluna e a da tabela não mudam com os filtros.</p>
+    <div class="wrap"><table class="conf" id="conf"></table></div>
+  </section>
+
+  <section id="cmp" aria-labelledby="h-cmp" hidden>
+    <h2 id="h-cmp">Efeito das opções marcadas</h2>
+    <p class="lead">Carteira de cada engenheiro só com as atividades aprovadas e com o que está marcado acima: projetos de ABL sem orçamento e áreas simuladas.</p>
+    <div class="wrap"><table id="cmpt"></table></div>
+  </section>
+
+  <section aria-labelledby="h-cart">
+    <h2 id="h-cart">Carteira de cada engenheiro</h2>
+    <p class="lead">Atividades em ordem de início, com o período de execução e os meses só de custo. Passe o mouse sobre um mês para ver POB e custos.</p>
+    <div id="cart"></div>
+  </section>
+
+  <section class="notes" aria-labelledby="h-notes">
+    <h2 id="h-notes">Pontos de atenção</h2>
+    <ul>
+      <li><b>Resultado do filtro.</b> São 67 atividades e US$ 75,1 mi de CAPEX. O total não inclui a categoria Desenvolvimento da Produção, que tem 20 atividades (US$ 13,7 mi) e continua visível em cada engenheiro. Os US$ 75,1 mi são 42 atividades de Projetos e Grandes Manutenções (US$ 27,5 mi) e 5 de Parada Programada do ABL (US$ 47,5 mi). Só uma está Em Análise (alinhamento de escopos da campanha de UMS, sem custo). As demais estão Aprovadas, e não há nenhuma em Aprovação Pendente.</li>
+      <li><b>Projetos de ABL sem orçamento aprovado.</b> A planilha Projetos ABL tem 14 linhas. Uma delas, Melhorias PMS - Potência reativa, já está aprovada na planilha de Atividades e ficou só como aprovada. As outras 13 somam US$ 7,8 mi, dos quais US$ 4,0 mi são da Reabertura ABL-84 Compra de LDHI, que é Desenvolvimento da Produção e fica fora do total de CAPEX (US$ 3,8 mi). Na planilha de Atividades todas constam como Recusado, e na lista do ABL cinco estão no pacote perdas. Elas aparecem em vermelho e podem ser ocultadas pelo controle no topo.</li>
+      <li><b>Cronograma dos projetos sem orçamento.</b> A planilha Projetos ABL só traz meses para a proteção térmica dos cabos da HSPT. Para os outros usei os meses da planilha de Atividades, onde o projeto tem o mesmo nome e o mesmo custo. A Instalação de uma LG no vaso flash de glicol custa US$ 208 mil na lista do ABL e US$ 20 mil na planilha de Atividades, então ficou sem cronograma mensal: conta nos totais, mas não nos meses do mapa.</li>
+      <li><b>Pontos para validar nos projetos sem orçamento.</b> Melhoria dos disjuntores dos CCMs dos GTGs tem custo idêntico (US$ 383.194,80) ao da Modernização dos sistemas retificadores das TGs, que está aprovada, e pode ser o mesmo escopo. A Reabertura ABL-84 está na categoria Desenvolvimento de Produção na planilha de Atividades e por isso entra na contagem de Desenvolvimento da Produção, mas não no total de CAPEX.</li>
+      <li><b>Upgrade do PAGA fora da carteira.</b> O Upgrade do PAGA (WHP-A, US$ 0,56 mi, Josimar Mello) foi desconsiderado por orientação da coordenação, porque o escopo está em dobro. Ele sai da carteira, dos totais e da conferência por ativo.</li>
+      <li><b>Conferência por ativo.</b> A última tabela traz o CAPEX total de cada ativo em todas as áreas. Ele bate com a tabela Custo Total por Ativo em ABL, Frade, FPSO Peregrino, Bravo, Polvo A e WHP-C. Na WHP-A a tabela está US$ 1,14 mi acima, o que equivale ao PAGA contado duas vezes. Na WHP-B a tabela está cerca de US$ 0,15 mi acima, sem explicação ainda.</li>
+      <li><b>Parada Programada do cluster fora da carteira.</b> As 12 atividades PÓS TA de Polvo A e Bravo (andaime, caldeiraria, elétrica, mecânica, NR13, pintura e supervisão) foram retiradas, porque a parada foi realizada em dezembro de 2026. Restam as 5 atividades de Parada Programada do ABL.</li>
+      <li><b>Quem é o engenheiro.</b> A planilha não traz o responsável pelo projeto, então usei o Solicitante quando ele é um dos engenheiros de projeto. Em 9 atividades o solicitante é de outra equipe (5 de Projetos e Grandes Manutenções e 4 de Parada Programada), e elas foram atribuídas pelo ativo, conforme a regra no topo da página. O UMS - Afretamento foi atribuído à Mariana Souza por definição da coordenação. Alice dos Santos não recebe atividades porque não há nenhuma de TBD.</li>
+      <li><b>Uma atividade pesa muito no valor.</b> O UMS - Afretamento (ABL) custa US$ 37,1 mi, 49% do CAPEX do recorte, e todo esse valor aparece na carteira da Mariana Souza. Na carga mensal ele conta como uma atividade só.</li>
+      <li><b>Simulação.</b> Manutenção, Naval e Construção somam 43 atividades CAPEX aprovadas (US$ 50,0 mi, sem as 3 de Desenvolvimento da Produção, que somam US$ 2,1 mi). Marcadas, elas entram na carteira pelo mesmo critério de ativo, e a tabela Efeito da simulação mostra a carteira de cada engenheiro antes e depois. Dessas 43, 21 são de ABL, 14 de Frade, 6 de Peregrino e 2 de Bravo.</li>
+      <li><b>Atividades sem POB em 2027.</b> Doze atividades só têm custo, sem nenhum mês de POB, como Wahoo Fase 4 (US$ 1,5 mi), Substituição do Gerador de Nitrogênio (US$ 1,4 mi) e os dois estudos de engenharia. No mapa elas contam só como meses de aquisição.</li>
+      <li><b>Custo simbólico.</b> Revit de ABL (Limbayong), Revitalização do Riser Balcony e as duas Trocas de Umbilical têm custo total entre US$ 0,00 e US$ 0,01. Valores abaixo de US$ 1 por mês não contam como mês de custo.</li>
+    </ul>
+  </section>
+  <p class="foot">Valores em dólares (US$), conforme a coluna Custo Total da planilha. Os totais de CAPEX não incluem a categoria Desenvolvimento da Produção, cujo valor aparece apenas em cada atividade e no cartão próprio. POB·dia é a coluna POB Dia, total de pessoas a bordo vezes dias, e indica o esforço offshore, não o esforço do engenheiro.</p>
+</div>
+
+<script>
+const DATA = [{"src":"con","area":"CON - Construção","eng":null,"manual":null,"sol":"Joao Mendonca","nome":"\"2° Poço: Cabeça Gêmea ODP6 [Trindade] \"","ativo":"Frade","cat":"Desenvolvimento de Produção","dp":true,"fel":"FEL 4","custo":300000,"pob":56,"status":"Aprovado","st":"...EE...$...","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[4,7,0,0],[4,7,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,240000,60000],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"con","area":"CON - Construção","eng":null,"manual":null,"sol":"Joao Mendonca","nome":"\"3° Poço: MUP9 [Mangaratiba] \"","ativo":"Frade","cat":"Desenvolvimento de Produção","dp":true,"fel":"FEL 4","custo":300000,"pob":56,"status":"Aprovado","st":".......E.$..","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[4,14,0,0],[0,0,0,0],[0,0,240000,60000],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Leonardo Angelim","manual":null,"sol":"Leonardo Angelim","nome":"[ENGENHARIA] Melhorias PMS - Potência reativa","ativo":"ABL (Forte)","cat":"Eficiência de Produção","dp":false,"fel":"","custo":33636,"pob":20,"status":"Aprovado","st":"...E........","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,10,33636,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"mnt","area":"MNT – Manutenção","eng":null,"manual":null,"sol":"Leonardo Coelho","nome":"[NR10] Execução de RTIs pendentes","ativo":"ABL (Forte)","cat":"Rotina Operacional","dp":false,"fel":"","custo":204000,"pob":1080,"status":"Aprovado","st":"EEEEEEEEEEEE","mm":[[3,30,17000,0],[3,30,17000,0],[3,30,17000,0],[3,30,17000,0],[3,30,17000,0],[3,30,17000,0],[3,30,17000,0],[3,30,17000,0],[3,30,17000,0],[3,30,17000,0],[3,30,17000,0],[3,30,17000,0]]},{"src":"ta","area":"TA - Parada Programada","eng":null,"manual":null,"sol":"Thiago Gomes","nome":"[TA] Locação de hidro jato 20k para limpeza","ativo":"ABL (Forte)","cat":"Eficiência de Produção","dp":false,"fel":"","custo":55367,"pob":0,"status":"Aprovado","st":"..$$$$......","mm":[[0,0,0,0],[0,0,0,0],[0,0,9888,0],[0,0,10677,0],[0,0,10677,0],[0,0,24124,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"ta","area":"TA - Parada Programada","eng":null,"manual":null,"sol":"Thiago Gomes","nome":"[TA] Materiais para baixa M5","ativo":"ABL (Forte)","cat":"Eficiência de Produção","dp":false,"fel":"","custo":9927510,"pob":0,"status":"Aprovado","st":"....$.......","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,9927510],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Leonardo Angelim","manual":null,"sol":"Leonardo Angelim","nome":"[TA] Melhoria do Tramo fiscal de Importação","ativo":"ABL (Forte)","cat":"Eficiência de Produção","dp":false,"fel":"","custo":165982,"pob":124,"status":"Aprovado","st":"..E.........","mm":[[0,0,0,0],[0,0,0,0],[4,31,56891,109091],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Mariana Souza","manual":null,"sol":"Mariana Souza","nome":"ABL-40 - Poço Injetor","ativo":"ABL (Forte)","cat":"Desenvolvimento de Produção","dp":true,"fel":"FEL 4","custo":205000,"pob":0,"status":"Aprovado","st":".......E....","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[6,0,65000,140000],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Mariana Souza","manual":null,"sol":"Mariana Souza","nome":"ABL-85 - Arapuça","ativo":"ABL (Forte)","cat":"Desenvolvimento de Produção","dp":true,"fel":"FEL 4","custo":1202682,"pob":1566,"status":"Aprovado","st":"EE..........","mm":[[27,30,400000,316642],[27,28,486040,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"ta","area":"TA - Parada Programada","eng":null,"manual":null,"sol":"VITOR RIBEIRO","nome":"Alinhamento e priorização de escopos de Campanha de UMS","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":0,"pob":4680,"status":"Em Análise","st":".EEE........","mm":[[0,0,0,0],[52,30,0,0],[52,30,0,0],[52,30,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"nav","area":"NAV - Naval","eng":null,"manual":null,"sol":"Fernando Kume","nome":"Amarras - Contingencia (1 un.)","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":0,"pob":14,"status":"Aprovado","st":"..E.........","mm":[[0,0,0,0],[0,0,0,0],[2,7,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"nav","area":"NAV - Naval","eng":null,"manual":null,"sol":"Fernando Kume","nome":"Amarras - Troca ML 3","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":0,"pob":0,"status":"Aprovado","st":"............","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"nav","area":"NAV - Naval","eng":null,"manual":null,"sol":"Fernando Kume","nome":"Amarras - Troca ML 5","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":0,"pob":0,"status":"Aprovado","st":"............","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"nav","area":"NAV - Naval","eng":null,"manual":null,"sol":"Fernando Kume","nome":"Amarras - Troca ML 6","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":0,"pob":0,"status":"Aprovado","st":"............","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"nav","area":"NAV - Naval","eng":null,"manual":null,"sol":"Fernando Kume","nome":"Amarras - Troca ML 8","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":0,"pob":0,"status":"Aprovado","st":"............","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Atualização 800XA - Fase 2","ativo":"WHP-B","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":305042,"pob":28,"status":"Aprovado","st":"$E$.$.......","mm":[[0,0,1400,126364],[2,14,139476,0],[0,0,18901,0],[0,0,0,0],[0,0,18901,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":null,"manual":null,"sol":"Nicole Risso","nome":"Atualização 800XA - Fase 2","ativo":"WHP-C","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":305042,"pob":28,"status":"Aprovado","st":"$$$E$.......","mm":[[0,0,0,126364],[0,0,139476,0],[0,0,18901,0],[2,14,1400,0],[0,0,18901,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Atualização 800XA - Fase II","ativo":"WHP-A","cat":"Bem Estar/Segurança","dp":false,"fel":"","custo":305742,"pob":24,"status":"Aprovado","st":"$E$.$.......","mm":[[0,0,126364,0],[2,12,141576,0],[0,0,18901,0],[0,0,0,0],[0,0,18901,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Atualização 800XA - Fase II","ativo":"FPSO Peregrino","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":305742,"pob":0,"status":"Aprovado","st":"$$$.$.......","mm":[[0,0,0,126364],[0,0,141576,0],[0,0,18901,0],[0,0,0,0],[0,0,18901,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Atualização PLC das Turbinas","ativo":"FPSO Peregrino","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":1047813,"pob":112,"status":"Aprovado","st":".$.........E","mm":[[0,0,0,0],[0,0,523906,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[4,28,523906,0]]},{"src":"proj","area":"Projetos","eng":"Lenon Reis","manual":null,"sol":"Lenon Lima","nome":"Avifauna","ativo":"Frade","cat":"Bem Estar/Segurança","dp":false,"fel":"FEL 4","custo":136907,"pob":438,"status":"Aprovado","st":"EEE$........","mm":[[6,14,25275,0],[6,28,76866,0],[6,31,7494,0],[0,0,0,27273],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Lidiane Fernandes","manual":null,"sol":"Lidiane Silva","nome":"Bomba de Skimming","ativo":"Bravo (TBMT)","cat":"Eficiência de Produção","dp":false,"fel":"FEL 4","custo":12721,"pob":42,"status":"Aprovado","st":"......E.....","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[3,14,10675,2045],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"con","area":"CON - Construção","eng":null,"manual":null,"sol":"Abraao Leite","nome":"Caldeira B","ativo":"FPSO Peregrino","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":1000000,"pob":360,"status":"Aprovado","st":"....EE......","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[9,30,500000,0],[9,10,500000,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"con","area":"CON - Construção","eng":null,"manual":null,"sol":"Sergio Ribeiro","nome":"Campanha de Preservação de Costado - Pintura","ativo":"Frade","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":2000004,"pob":1800,"status":"Aprovado","st":"EEEEEEEEEEEE","mm":[[5,30,166667,0],[5,30,166667,0],[5,30,166667,0],[5,30,166667,0],[5,30,166667,0],[5,30,166667,0],[5,30,166667,0],[5,30,166667,0],[5,30,166667,0],[5,30,166667,0],[5,30,166667,0],[5,30,166667,0]]},{"src":"nav","area":"NAV - Naval","eng":null,"manual":null,"sol":"Fernando Kume","nome":"Campanha de Tanques UMS","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":1800000,"pob":11200,"status":"Aprovado","st":"..EEEE......","mm":[[0,0,0,0],[0,0,0,0],[100,28,450000,0],[100,28,450000,0],[100,28,450000,0],[100,28,450000,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"mnt","area":"MNT – Manutenção","eng":null,"manual":null,"sol":"Matheus Abdu","nome":"COMPRA BOMBA DE AMINA","ativo":"Frade","cat":"Rotina Operacional","dp":false,"fel":"","custo":600000,"pob":0,"status":"Aprovado","st":"......$.....","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,600000],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Lenon Reis","manual":null,"sol":"Lenon Lima","nome":"Detectores de Chama","ativo":"Frade","cat":"Bem Estar/Segurança","dp":false,"fel":"","custo":400000,"pob":0,"status":"Aprovado","st":"..........$$","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,159182,0],[0,0,0,240818]]},{"src":"proj","area":"Projetos","eng":null,"manual":null,"sol":"Marim Frouche","nome":"ESTUDO DE ENGENHARIA","ativo":"Bravo (TBMT)","cat":"Eficiência de Produção","dp":false,"fel":"","custo":200000,"pob":0,"status":"Aprovado","st":"$$$$$$$$$$$$","mm":[[0,0,16667,0],[0,0,16667,0],[0,0,16667,0],[0,0,16667,0],[0,0,16667,0],[0,0,16667,0],[0,0,16667,0],[0,0,16667,0],[0,0,16667,0],[0,0,16667,0],[0,0,16667,0],[0,0,16667,0]]},{"src":"proj","area":"Projetos","eng":null,"manual":null,"sol":"Everton Gama","nome":"ESTUDOS DE ENGENHARIA","ativo":"Frade","cat":"Eficiência de Produção","dp":false,"fel":"FEL 2","custo":200500,"pob":0,"status":"Aprovado","st":"$$$$$$$$$$$$","mm":[[0,0,16708,0],[0,0,16708,0],[0,0,16708,0],[0,0,16708,0],[0,0,16708,0],[0,0,16708,0],[0,0,16708,0],[0,0,16708,0],[0,0,16708,0],[0,0,16708,0],[0,0,16708,0],[0,0,16708,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Flowline A-09A (Sidetrack)","ativo":"WHP-A","cat":"Desenvolvimento de Produção","dp":true,"fel":"","custo":1315933,"pob":160,"status":"Aprovado","st":"$$.$E.......","mm":[[0,0,0,328983],[0,0,0,328983],[0,0,0,0],[0,0,0,328983],[8,20,328983,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Flowline A-29A WO - Conv. Prod./ Injeção","ativo":"WHP-A","cat":"Desenvolvimento de Produção","dp":true,"fel":"","custo":443182,"pob":160,"status":"Aprovado","st":".$$E........","mm":[[0,0,0,0],[0,0,0,147727],[0,0,0,147727],[8,20,147727,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Flowline B-02 Sensor redundante","ativo":"WHP-B","cat":"Desenvolvimento de Produção","dp":true,"fel":"","custo":47464,"pob":30,"status":"Aprovado","st":"E...........","mm":[[3,10,38173,9291],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Flowline B-30 Sensor redundante","ativo":"WHP-B","cat":"Desenvolvimento de Produção","dp":true,"fel":"","custo":47464,"pob":30,"status":"Aprovado","st":"E...........","mm":[[3,10,38173,9291],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Flowline C-05 Produtor","ativo":"WHP-C","cat":"Desenvolvimento de Produção","dp":true,"fel":"","custo":617746,"pob":114,"status":"Aprovado","st":".......EE...","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[3,10,109869,205000],[3,28,80000,222877],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Flowline C-06 Produtor","ativo":"WHP-C","cat":"Desenvolvimento de Produção","dp":true,"fel":"","custo":900682,"pob":105,"status":"Aprovado","st":"...EE.......","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[3,28,109869,367877],[3,7,80000,342936],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Flowline C-09 Conversão de Produtor para Injetor","ativo":"WHP-C","cat":"Desenvolvimento de Produção","dp":true,"fel":"","custo":428248,"pob":42,"status":"Aprovado","st":"..E.........","mm":[[0,0,0,0],[0,0,0,0],[2,21,101882,326366],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Flowline C-18 Produtor","ativo":"WHP-C","cat":"Desenvolvimento de Produção","dp":true,"fel":"","custo":411749,"pob":96,"status":"Aprovado","st":".EE.........","mm":[[0,0,0,0],[3,28,62364,31940],[3,4,97505,219940],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Flowline C1 (WO) - Sensor redundante","ativo":"WHP-C","cat":"Desenvolvimento de Produção","dp":true,"fel":"","custo":47463,"pob":20,"status":"Aprovado","st":"....E.......","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,10,38172,9291],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Flowline C2 (WO) - Sensor redundante","ativo":"WHP-C","cat":"Desenvolvimento de Produção","dp":true,"fel":"","custo":47463,"pob":20,"status":"Aprovado","st":".......E....","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,10,38172,9291],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Flowline C3 (WO) - Sensor redundante","ativo":"WHP-C","cat":"Desenvolvimento de Produção","dp":true,"fel":"","custo":47463,"pob":20,"status":"Aprovado","st":".........E..","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,10,38172,9291],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Lenon Reis","manual":null,"sol":"Lenon Lima","nome":"FRP Fase 4","ativo":"Frade","cat":"Desenvolvimento de Produção","dp":true,"fel":"FEL 4","custo":85000,"pob":42,"status":"Aprovado","st":"$$$$$$$$$.E.","mm":[[0,0,899,0],[0,0,1481,0],[0,0,1640,0],[0,0,1587,0],[0,0,1640,0],[0,0,1587,0],[0,0,1640,0],[0,0,63342,0],[0,0,0,11182],[0,0,0,0],[3,14,0,0],[0,0,0,0]]},{"src":"con","area":"CON - Construção","eng":null,"manual":null,"sol":"Joao Mendonca","nome":"Gfl 4","ativo":"Frade","cat":"Desenvolvimento de Produção","dp":true,"fel":"FEL 4","custo":1500000,"pob":273,"status":"Aprovado","st":"...EE.......","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[13,7,1200000,300000],[13,14,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Lenon Reis","manual":null,"sol":"Lenon Lima","nome":"Guincho de Pull In + Reforma do Turret","ativo":"Frade","cat":"Bem Estar/Segurança","dp":false,"fel":"FEL 4","custo":8656571,"pob":2631,"status":"Aprovado","st":"$$EEEEEEEEE.","mm":[[0,0,0,1413593],[0,0,803796,0],[8,31,1230163,0],[16,14,0,0],[16,22,1515326,0],[16,31,1614078,0],[14,30,386648,0],[8,31,415837,0],[11,31,433239,0],[7,30,206027,0],[4,23,637864,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Lenon Reis","manual":null,"sol":"Lenon Lima","nome":"Injeção de Água","ativo":"Frade","cat":"Desenvolvimento de Produção","dp":true,"fel":"FEL 4","custo":2250273,"pob":432,"status":"Aprovado","st":"$$EE........","mm":[[0,0,228000,0],[0,0,228000,0],[8,24,228000,0],[8,30,0,1566273],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Injeção de Polímeros","ativo":"WHP-A","cat":"Eficiência de Produção","dp":false,"fel":"","custo":330018,"pob":224,"status":"Aprovado","st":"$$E.........","mm":[[0,0,0,110006],[0,0,0,110006],[8,28,110006,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Lidiane Fernandes","manual":null,"sol":"Lidiane Silva","nome":"Instalação da 2ª bomba 30K para caldeira","ativo":"Bravo (TBMT)","cat":"Eficiência de Produção","dp":false,"fel":"FEL 4","custo":293617,"pob":300,"status":"Aprovado","st":".E..........","mm":[[0,0,0,0],[10,30,105779,187837],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Mariana Souza","manual":null,"sol":"Mariana Souza","nome":"Instalação de novos detectores de Chama","ativo":"ABL (Forte)","cat":"Bem Estar/Segurança","dp":false,"fel":"FEL 2","custo":838310,"pob":273,"status":"Aprovado","st":"$.......EEE.","mm":[[0,0,74545,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[3,30,43364,633673],[3,31,43364,0],[3,30,43364,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Lidiane Fernandes","manual":null,"sol":"Lidiane Silva","nome":"Instalação de novos Detectores de Gás","ativo":"Polvo A","cat":"Integridade e Regulatório","dp":false,"fel":"FEL 2","custo":447271,"pob":375,"status":"Aprovado","st":"$....EEE....","mm":[[0,0,43636,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[5,30,68636,65909],[5,30,68636,65909],[5,15,68636,65909],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Lidiane Fernandes","manual":null,"sol":"Lidiane Silva","nome":"Instalação de Sensores de Hidrogênio nas Salas de Baterias","ativo":"Bravo (TBMT)","cat":"Integridade e Regulatório","dp":false,"fel":"FEL 2","custo":258582,"pob":220,"status":"Aprovado","st":".........EE.","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[5,30,100400,58182],[5,14,100000,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Instalação detectores H2S","ativo":"WHP-C","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":367375,"pob":168,"status":"Aprovado","st":"......$..EE.","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,349193],[0,0,0,0],[0,0,0,0],[4,28,0,0],[4,14,18182,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Instalação detectores H2S","ativo":"WHP-B","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":180284,"pob":168,"status":"Aprovado","st":"......$..EE.","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,162102],[0,0,0,0],[0,0,0,0],[4,28,0,0],[4,14,18182,0],[0,0,0,0]]},{"src":"con","area":"CON - Construção","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Instalação Detectores H2S","ativo":"WHP-A","cat":"Eficiência de Produção","dp":false,"fel":"","custo":109233,"pob":168,"status":"Aprovado","st":".........EE$","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[4,14,0,51051],[4,28,0,40000],[0,0,18182,0]]},{"src":"mnt","area":"MNT – Manutenção","eng":null,"manual":null,"sol":"Matheus Abdu","nome":"Instalação e Comissionamento OSPREY","ativo":"Frade","cat":"Rotina Operacional","dp":false,"fel":"","custo":380000,"pob":8,"status":"Aprovado","st":".E..........","mm":[[0,0,0,0],[1,8,80000,300000],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Instalação Novo Header de Vapor","ativo":"FPSO Peregrino","cat":"Eficiência de Produção","dp":false,"fel":"","custo":88180,"pob":0,"status":"Aprovado","st":"$...........","mm":[[0,0,88180,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Mariana Souza","manual":null,"sol":"Mariana Souza","nome":"Integridade das Caixas de Proteção","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"FEL 4","custo":590180,"pob":532,"status":"Aprovado","st":".$EEEEEE....","mm":[[0,0,0,0],[0,0,66545,0],[6,14,37927,260000],[6,14,37927,0],[6,14,37927,0],[6,14,37927,0],[6,14,37927,0],[8,14,74000,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"nav","area":"NAV - Naval","eng":null,"manual":null,"sol":"Fernando Kume","nome":"Mangote Offloading - Substituição seções M5 a M13","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":1060000,"pob":16,"status":"Aprovado","st":"....E.......","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[4,4,110000,950000],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Lidiane Fernandes","manual":null,"sol":"Lidiane Silva","nome":"Mangotinhos","ativo":"Bravo (TBMT)","cat":"Rotina Operacional","dp":false,"fel":"FEL 4","custo":16713,"pob":42,"status":"Aprovado","st":"E...........","mm":[[3,14,15528,1185],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"mnt","area":"MNT – Manutenção","eng":null,"manual":null,"sol":"Paulo Perlingeiro","nome":"Manutenção Preventiva OverHaul (L3) na TG-C","ativo":"ABL (Forte)","cat":"Rotina Operacional","dp":false,"fel":"","custo":2000000,"pob":168,"status":"Aprovado","st":"........E...","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[12,14,1500000,500000],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"ta","area":"TA - Parada Programada","eng":null,"manual":null,"sol":"Thiago Gomes","nome":"Mão de obra para execução de atividade  - NR13","ativo":"ABL (Forte)","cat":"Eficiência de Produção","dp":false,"fel":"","custo":431634,"pob":855,"status":"Aprovado","st":"..EEEE......","mm":[[0,0,0,0],[0,0,0,0],[8,30,111389,0],[8,30,111389,0],[10,30,139237,0],[5,15,69618,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Leonardo Angelim","manual":null,"sol":"Leonardo Angelim","nome":"Modernização dos sistemas retificadores 24/125 Vcc das TG's","ativo":"ABL (Forte)","cat":"Eficiência de Produção","dp":false,"fel":"","custo":383195,"pob":28,"status":"Aprovado","st":"..........E.","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,14,178909,204286],[0,0,0,0]]},{"src":"mnt","area":"MNT – Manutenção","eng":null,"manual":null,"sol":"Matheus Abdu","nome":"MOTORES SEA WATER HIGH PRESSURE PUMP - RO - 2 UNIDADES","ativo":"Frade","cat":"Rotina Operacional","dp":false,"fel":"","custo":303362,"pob":0,"status":"Aprovado","st":".$..........","mm":[[0,0,0,0],[0,0,0,303362],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Lidiane Fernandes","manual":null,"sol":"Lidiane Silva","nome":"Novas Destiladoras","ativo":"Bravo (TBMT)","cat":"Eficiência de Produção","dp":false,"fel":"FEL 4","custo":411880,"pob":900,"status":"Aprovado","st":".......EEE..","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[10,30,98909,180017],[10,30,71818,0],[10,30,61136,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Novo Laboratório + Workshop Instrumentação","ativo":"FPSO Peregrino","cat":"Bem Estar/Segurança","dp":false,"fel":"","custo":413731,"pob":308,"status":"Aprovado","st":"$$EE$$......","mm":[[0,0,0,50000],[0,0,56652,50000],[6,28,122556,50000],[5,28,0,50000],[0,0,17261,0],[0,0,17261,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Novos VFDs","ativo":"WHP-A","cat":"Desenvolvimento de Produção","dp":true,"fel":"","custo":2119476,"pob":112,"status":"Aprovado","st":"$.$..EE.....","mm":[[0,0,0,1000000],[0,0,0,0],[0,0,0,1000000],[0,0,0,0],[0,0,0,0],[4,14,59738,0],[4,14,59738,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Novos VSDs","ativo":"WHP-C","cat":"Desenvolvimento de Produção","dp":true,"fel":"","custo":2004741,"pob":90,"status":"Aprovado","st":".....EE.....","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,15,90000,879387],[2,30,733979,301375],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"mnt","area":"MNT – Manutenção","eng":null,"manual":null,"sol":"Samya Freitas","nome":"Overhaul da Bomba Framo (SWLP) - B","ativo":"FPSO Peregrino","cat":"Rotina Operacional","dp":false,"fel":"","custo":1313354,"pob":75,"status":"Aprovado","st":".......E....","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[5,15,1200000,113354],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"mnt","area":"MNT – Manutenção","eng":null,"manual":null,"sol":"Rodrigo Farias","nome":"Overhaul da STG-B e Gerador Elétrico","ativo":"FPSO Peregrino","cat":"Rotina Operacional","dp":false,"fel":"","custo":698811,"pob":148,"status":"Aprovado","st":"........EE..","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,14,455508,0],[8,15,243303,0],[0,0,0,0],[0,0,0,0]]},{"src":"mnt","area":"MNT – Manutenção","eng":null,"manual":null,"sol":"Leonardo Coelho","nome":"Overhaul do GGI-B","ativo":"ABL (Forte)","cat":"Rotina Operacional","dp":false,"fel":"","custo":200000,"pob":112,"status":"Aprovado","st":".....E......","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[4,28,120000,80000],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"mnt","area":"MNT – Manutenção","eng":null,"manual":null,"sol":"Leonardo Coelho","nome":"Overhaul dos motores dos MCs","ativo":"ABL (Forte)","cat":"Rotina Operacional","dp":false,"fel":"","custo":250000,"pob":42,"status":"Aprovado","st":"......E.....","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,21,250000,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Grandes Manutenções","eng":null,"manual":null,"sol":"Paulo Perlingeiro","nome":"OVERHAUL HAWSER WINCH","ativo":"ABL (Forte)","cat":"Rotina Operacional","dp":false,"fel":"","custo":1800000,"pob":792,"status":"Aprovado","st":"EEE.........","mm":[[15,16,330000,470000],[7,24,47382,172618],[16,24,320000,460000],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"mnt","area":"MNT – Manutenção","eng":null,"manual":null,"sol":"Leonardo Coelho","nome":"Overhaul na HPU do offloading PROA","ativo":"ABL (Forte)","cat":"Rotina Operacional","dp":false,"fel":"","custo":315000,"pob":40,"status":"Aprovado","st":"......E.....","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,20,315000,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Leonardo Angelim","manual":null,"sol":"Leonardo Angelim","nome":"Realizar o upgrade do AVR de todas as turbinas","ativo":"ABL (Forte)","cat":"Eficiência de Produção","dp":false,"fel":"","custo":170000,"pob":112,"status":"Aprovado","st":".........E..","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[4,28,50000,120000],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Mariana Souza","manual":null,"sol":"Mariana Souza","nome":"Recomposição do Dilúvio + Troca de Bicos","ativo":"ABL (Forte)","cat":"Bem Estar/Segurança","dp":false,"fel":"FEL 4","custo":1140000,"pob":1190,"status":"Aprovado","st":".EEEE.......","mm":[[0,0,0,0],[10,28,143455,131182],[10,30,143455,250000],[10,30,143455,0],[10,31,143455,185000],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Leonardo Angelim","manual":null,"sol":"Leonardo Angelim","nome":"Recuperar sistema de tratamento de efluentes (ETE)","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":50000,"pob":168,"status":"Aprovado","st":"...........E","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[6,28,15385,34615]]},{"src":"proj","area":"Projetos","eng":"Lidiane Fernandes","manual":null,"sol":"Lidiane Silva","nome":"Retrofit do Motor - Bomba de Incêndio","ativo":"Polvo A","cat":"Integridade e Regulatório","dp":false,"fel":"FEL 3","custo":609000,"pob":549,"status":"Aprovado","st":".....EE.....","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[9,30,292000,317000],[9,31,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"con","area":"CON - Construção","eng":null,"manual":null,"sol":"Tiago Lima","nome":"Revamp do sistema de injeção de biocida","ativo":"WHP-C","cat":"Eficiência de Produção","dp":false,"fel":"FEL 1","custo":150516,"pob":14,"status":"Aprovado","st":"...........E","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,7,83620,66896]]},{"src":"proj","area":"Projetos","eng":"Mariana Souza","manual":null,"sol":"Mariana Souza","nome":"Revit de ABL - Limbayong","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"FEL 3","custo":0,"pob":900,"status":"Aprovado","st":".........EEE","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[10,30,0,0],[10,30,0,0],[10,30,0,0]]},{"src":"proj","area":"Projetos","eng":"Lidiane Fernandes","manual":null,"sol":"Lidiane Silva","nome":"Revitalização do compressor de Ar de Instrumento","ativo":"Polvo A","cat":"Eficiência de Produção","dp":false,"fel":"FEL 2","custo":544818,"pob":828,"status":"Aprovado","st":".........EEE","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[9,31,0,0],[9,30,160000,181818],[9,31,203000,0]]},{"src":"proj","area":"Projetos","eng":"Mariana Souza","manual":null,"sol":"Mariana Souza","nome":"Revitalização do Riser Balcony","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"FEL 4","custo":0,"pob":952,"status":"Aprovado","st":".EEEE.......","mm":[[0,0,0,0],[8,28,0,0],[8,31,0,0],[8,30,0,0],[8,30,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"mnt","area":"MNT – Manutenção","eng":null,"manual":null,"sol":"Paulo Perlingeiro","nome":"REVITALIZAÇÃO TG-B","ativo":"ABL (Forte)","cat":"Eficiência de Produção","dp":false,"fel":"","custo":5737816,"pob":1337,"status":"Aprovado","st":".EEEE.......","mm":[[0,0,0,0],[8,14,30000,0],[3,14,88712,43319],[19,28,481290,0],[31,21,536005,4558489],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Leonardo Angelim","manual":null,"sol":"Leonardo Angelim","nome":"Saneamento de backlog as built de MOCs","ativo":"FPSO Peregrino","cat":"Rotina Operacional","dp":false,"fel":"","custo":4351,"pob":0,"status":"Aprovado","st":"$$$$$$$$$$$$","mm":[[0,0,363,0],[0,0,363,0],[0,0,363,0],[0,0,363,0],[0,0,363,0],[0,0,363,0],[0,0,363,0],[0,0,363,0],[0,0,363,0],[0,0,363,0],[0,0,363,0],[0,0,363,0]]},{"src":"proj","area":"Projetos","eng":"Lenon Reis","manual":null,"sol":"Lenon Lima","nome":"Sensores de H2S","ativo":"Frade","cat":"Bem Estar/Segurança","dp":false,"fel":"FEL 4","custo":746110,"pob":540,"status":"Aprovado","st":"........$EEE","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,186527,0],[9,19,186527,0],[9,30,186527,0],[9,11,186527,0]]},{"src":"proj","area":"Projetos","eng":"Mariana Souza","manual":null,"sol":"Mariana Souza","nome":"Sistema de CO2 - P01, P05 e P09","ativo":"ABL (Forte)","cat":"Bem Estar/Segurança","dp":false,"fel":"FEL 4","custo":2647500,"pob":890,"status":"Aprovado","st":"EEEE........","mm":[[14,21,263000,615000],[6,28,231000,1000000],[8,31,353000,150000],[6,30,10000,25500],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Lenon Reis","manual":null,"sol":"Lenon Lima","nome":"Skids de Dilúvio","ativo":"Frade","cat":"Bem Estar/Segurança","dp":false,"fel":"FEL 4","custo":500000,"pob":55,"status":"Aprovado","st":"$$...$EE....","mm":[[0,0,100000,0],[0,0,100000,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,100000,0],[1,25,100000,0],[1,30,100000,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"nav","area":"NAV - Naval","eng":null,"manual":null,"sol":"João Filho","nome":"SPARE PARTS RECONDICIONAMENTO DOS BOOGIES","ativo":"Frade","cat":"Rotina Operacional","dp":false,"fel":"","custo":3153663,"pob":0,"status":"Aprovado","st":"...........$","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,180000,2973663]]},{"src":"nav","area":"NAV - Naval","eng":null,"manual":null,"sol":"João Filho","nome":"SUBSTITUIÇÃO DOS BOOGIES DO TURRET","ativo":"Frade","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":11420828,"pob":168,"status":"Aprovado","st":"........E...","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[6,28,2120828,9300000],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"nav","area":"NAV - Naval","eng":null,"manual":null,"sol":"João Filho","nome":"SUBSTITUIÇÃO DOS MANGOTES - SEÇÕES 32 E 33","ativo":"Frade","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":331768,"pob":0,"status":"Aprovado","st":"..$.........","mm":[[0,0,0,0],[0,0,0,0],[0,0,129268,202500],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Lenon Reis","manual":null,"sol":"Lenon Lima","nome":"Substituição Gerador de Nitrogênio","ativo":"Frade","cat":"Eficiência de Produção","dp":false,"fel":"FEL 4","custo":1400000,"pob":0,"status":"Aprovado","st":"$$$$.....$$.","mm":[[0,0,22727,0],[0,0,22727,0],[0,0,22727,0],[0,0,22727,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,109091,0],[0,0,109091,1090909],[0,0,0,0]]},{"src":"mnt","area":"MNT – Manutenção","eng":null,"manual":null,"sol":"Matheus Abdu","nome":"TBM - Junta de expansão exhaust - TURBINAS","ativo":"Frade","cat":"Rotina Operacional","dp":false,"fel":"","custo":500664,"pob":42,"status":"Aprovado","st":"...E........","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[3,14,51258,449406],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"mnt","area":"MNT – Manutenção","eng":null,"manual":null,"sol":"Leonardo Coelho","nome":"Troca bundle HP e LP/IP do MC-C","ativo":"ABL (Forte)","cat":"Rotina Operacional","dp":false,"fel":"","custo":1000000,"pob":84,"status":"Aprovado","st":"..E.........","mm":[[0,0,0,0],[0,0,0,0],[4,21,321429,678571],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"nav","area":"NAV - Naval","eng":null,"manual":null,"sol":"Nathalia Amaral","nome":"Troca de Seções do Mangote","ativo":"FPSO Peregrino","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":620000,"pob":0,"status":"Aprovado","st":"E...........","mm":[[0,10,160000,460000],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Mariana Souza","manual":null,"sol":"Mariana Souza","nome":"Troca de Umbilical ABL-11 - Pull out e Pull in","ativo":"ABL (Forte)","cat":"Desenvolvimento de Produção","dp":true,"fel":"FEL 4","custo":0,"pob":0,"status":"Aprovado","st":"............","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Mariana Souza","manual":null,"sol":"Mariana Souza","nome":"Troca de Umbilical ABL-44 - Pull out e Pull in","ativo":"ABL (Forte)","cat":"Desenvolvimento de Produção","dp":true,"fel":"FEL 4","custo":0,"pob":0,"status":"Aprovado","st":"............","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"mnt","area":"MNT – Manutenção","eng":null,"manual":null,"sol":"Matheus Abdu","nome":"Troca do bundle dos compressores","ativo":"Frade","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":600000,"pob":0,"status":"Aprovado","st":"...$........","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,600000],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"mnt","area":"MNT – Manutenção","eng":null,"manual":null,"sol":"Leonardo Coelho","nome":"Troca PV Breaker","ativo":"ABL (Forte)","cat":"Rotina Operacional","dp":false,"fel":"","custo":300000,"pob":28,"status":"Aprovado","st":"...E........","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,14,42857,257143],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"mnt","area":"MNT – Manutenção","eng":null,"manual":null,"sol":"Matheus Abdu","nome":"TROCADOR DE CALOR DO GERADOR - GT4","ativo":"Frade","cat":"Rotina Operacional","dp":false,"fel":"","custo":1123876,"pob":28,"status":"Aprovado","st":"....E.......","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,14,45000,1078876],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"nav","area":"NAV - Naval","eng":null,"manual":null,"sol":"João Filho","nome":"TURRET - DRIVING SYSTEM CHANGE OUT","ativo":"Frade","cat":"Rotina Operacional","dp":false,"fel":"","custo":283059,"pob":14,"status":"Aprovado","st":"$...E.......","mm":[[0,0,184083,98976],[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,7,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"ta","area":"TA - Parada Programada","eng":null,"manual":"Mariana Souza","sol":"Elmir Rodrigues","nome":"UMS - AFRETAMENTO","ativo":"ABL (Forte)","cat":"Eficiência de Produção","dp":false,"fel":"","custo":37107746,"pob":15240,"status":"Aprovado","st":"$EEEEE......","mm":[[0,0,490000,0],[120,20,0,0],[120,31,11768449,0],[120,30,8283099,0],[120,31,8283099,0],[120,15,8283099,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"mnt","area":"MNT – Manutenção","eng":null,"manual":null,"sol":"Victor Campos","nome":"UMS - Apoio à Manutenção - Time de Construção - Andaime","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":61250,"pob":840,"status":"Aprovado","st":"..EEEE......","mm":[[0,0,0,0],[0,0,0,0],[8,15,11250,0],[8,30,0,0],[8,30,25000,0],[8,30,25000,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"mnt","area":"MNT – Manutenção","eng":null,"manual":null,"sol":"Victor Campos","nome":"UMS - Apoio à Manutenção - Time de Construção - Construção","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":220500,"pob":840,"status":"Aprovado","st":"..EEEE......","mm":[[0,0,0,0],[0,0,0,0],[8,15,40500,0],[8,30,45000,0],[8,30,90000,0],[8,30,45000,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"mnt","area":"MNT – Manutenção","eng":null,"manual":null,"sol":"Victor Campos","nome":"UMS - Apoio à Manutenção - Time de Construção - Pintura","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":73500,"pob":420,"status":"Aprovado","st":"..EEEE......","mm":[[0,0,0,0],[0,0,0,0],[4,15,13500,0],[4,30,0,0],[4,30,30000,0],[4,30,30000,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"con","area":"CON - Construção","eng":null,"manual":null,"sol":"Victor Campos","nome":"UMS - Time de Construção - Andaime","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":867558,"pob":15964,"status":"Aprovado","st":".EEEEE......","mm":[[0,0,0,0],[90,28,100000,0],[196,31,212000,0],[170,30,106000,0],[88,31,189558,0],[30,15,260000,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"con","area":"CON - Construção","eng":null,"manual":null,"sol":"Victor Campos","nome":"UMS - Time de Construção - Instalações (Fabr, Const e Mont Offshore)","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":7357044,"pob":21708,"status":"Aprovado","st":".EEEEE......","mm":[[0,0,0,0],[162,14,698432,503612],[162,30,538000,413000],[162,30,2077000,1302000],[162,30,657000,502000],[162,30,376000,290000],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"con","area":"CON - Construção","eng":null,"manual":null,"sol":"Victor Campos","nome":"UMS - Time de Construção - Pintura","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":2426904,"pob":3341,"status":"Aprovado","st":".EEEEE......","mm":[[0,0,0,0],[19,14,956904,0],[19,30,315000,0],[50,30,550000,0],[20,30,385000,0],[27,15,220000,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Upgrade do Sistema Meteoceanográfico","ativo":"FPSO Peregrino","cat":"Eficiência de Produção","dp":false,"fel":"","custo":156867,"pob":28,"status":"Aprovado","st":"$$.$E.......","mm":[[0,0,58325,0],[0,0,0,50000],[0,0,0,0],[0,0,28524,0],[2,14,20018,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":null,"manual":null,"sol":"Tiago Lima","nome":"Upgrade dos Transformadores dos Coalescers — DF3 para DF4","ativo":"FPSO Peregrino","cat":"Eficiência de Produção","dp":false,"fel":"FEL 1","custo":590176,"pob":30,"status":"Aprovado","st":"..E.........","mm":[[0,0,0,0],[0,0,0,0],[2,15,460176,130000],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Josimar Mello","manual":null,"sol":"Josimar Mello","nome":"Utilização do barramento de 4,16Kva para operação de novos poços","ativo":"WHP-A","cat":"Eficiência de Produção","dp":false,"fel":"","custo":477099,"pob":210,"status":"Aprovado","st":".EE.........","mm":[[0,0,0,0],[5,14,477099,0],[5,28,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"nav","area":"NAV - Naval","eng":null,"manual":null,"sol":"Nathalia Amaral","nome":"UWILD - Amarra profunda","ativo":"Bravo (TBMT)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":620000,"pob":0,"status":"Aprovado","st":".E..........","mm":[[0,0,0,0],[0,10,620000,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"nav","area":"NAV - Naval","eng":null,"manual":null,"sol":"Nathalia Amaral","nome":"UWILD - Casco e Amarra rasa","ativo":"Bravo (TBMT)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":900000,"pob":240,"status":"Aprovado","st":"EE..........","mm":[[4,30,450000,0],[4,30,450000,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"proj","area":"Projetos","eng":"Lenon Reis","manual":null,"sol":"Lenon Lima","nome":"Wahoo Fase 4","ativo":"Frade","cat":"Desenvolvimento de Produção","dp":true,"fel":"FEL 4","custo":1500000,"pob":0,"status":"Aprovado","st":"$$$$$$$$$...","mm":[[0,0,85000,0],[0,0,140000,0],[0,0,181667,0],[0,0,200000,0],[0,0,206667,0],[0,0,200000,0],[0,0,206667,0],[0,0,206667,0],[0,0,73333,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"sob","area":"Sem orçamento aprovado","eng":"Leonardo Angelim","manual":null,"sol":"Leonardo Angelim","nome":"Melhoria proteção térmica dos cabos da HSPT","ativo":"ABL (Forte)","cat":"Eficiência de Produção","dp":false,"fel":"","custo":152194,"pob":234,"status":"Pacote perdas","statusMain":"Recusado","analise":"Angelim - realizar na UMS","semCron":false,"st":"E..EE.......","mm":[[2,5,50731,0],[0,0,0,0],[0,0,0,0],[4,28,50731,0],[4,28,50731,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"sob","area":"Sem orçamento aprovado","eng":"Leonardo Angelim","manual":null,"sol":"Leonardo Angelim","nome":"Câmera Infravermelho Offloading","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":267176,"pob":310,"status":"Recusado","statusMain":"Recusado","analise":"Angelim - Executar na UMS","semCron":false,"st":"...E........","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[10,31,112595,154580],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"sob","area":"Sem orçamento aprovado","eng":null,"manual":null,"sol":"Leonardo Coelho","nome":"Recuperar SRU Booster Pumps 1 e 2","ativo":"ABL (Forte)","cat":"Rotina Operacional","dp":false,"fel":"","custo":100000,"pob":56,"status":"Recusado","statusMain":"Recusado","analise":"Juan - Executar na UMS","semCron":false,"st":"....E.......","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[4,14,100000,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"sob","area":"Sem orçamento aprovado","eng":null,"manual":"Leonardo Angelim","sol":"Miguel Abreu","nome":"Analisadores de TOG e TSS","ativo":"ABL (Forte)","cat":"Eficiência de Produção","dp":false,"fel":"","custo":120000,"pob":0,"status":"Recusado","statusMain":"Recusado","analise":"Angelim - Verificar com Marinho","semCron":false,"st":"..........$.","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,120000],[0,0,0,0]]},{"src":"sob","area":"Sem orçamento aprovado","eng":"Leonardo Angelim","manual":null,"sol":"Leonardo Angelim","nome":"[TA] PV Anti Slug - Tramo B","ativo":"ABL (Forte)","cat":"Eficiência de Produção","dp":false,"fel":"","custo":224473,"pob":112,"status":"Recusado","statusMain":"Recusado","analise":"Angelim - Executar na UMS","semCron":false,"st":"..E.........","mm":[[0,0,0,0],[0,0,0,0],[4,28,112655,111818],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"sob","area":"Sem orçamento aprovado","eng":"Leonardo Angelim","manual":null,"sol":"Leonardo Angelim","nome":"Câmara Frigorífica","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":1092727,"pob":1080,"status":"Recusado","statusMain":"Recusado","analise":"Angelim - Executar na UMS","semCron":false,"st":"..EEEE......","mm":[[0,0,0,0],[0,0,0,0],[9,30,78636,194545],[9,30,78636,194545],[9,30,78636,194545],[9,30,78636,194545],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"sob","area":"Sem orçamento aprovado","eng":"Leonardo Angelim","manual":null,"sol":"Leonardo Angelim","nome":"Análise de flexibilidade de linha de FRP - CAPTAÇÃO SRU","ativo":"ABL (Forte)","cat":"Integridade e Regulatório","dp":false,"fel":"","custo":95636,"pob":75,"status":"Recusado","statusMain":"Recusado","analise":"Estudo de Engenharia - verificar vaga na UMS","semCron":false,"st":"..E.........","mm":[[0,0,0,0],[0,0,0,0],[5,15,61727,33909],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"sob","area":"Sem orçamento aprovado","eng":"Leonardo Angelim","manual":null,"sol":"Leonardo Angelim","nome":"Instalar centrífugas de diesel nos quatro tanques","ativo":"ABL (Forte)","cat":"Eficiência de Produção","dp":false,"fel":"","custo":620073,"pob":114,"status":"Recusado","statusMain":"Recusado","analise":"Estudo de Engenharia - verificar vaga na UMS","semCron":false,"st":".......EE...","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,31,43636,266400],[2,26,43636,266400],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"sob","area":"Sem orçamento aprovado","eng":"Leonardo Angelim","manual":null,"sol":"Leonardo Angelim","nome":"Melhoria dos disjuntores de autoalimentação dos CCMs dos GTGs.","ativo":"ABL (Forte)","cat":"Eficiência de Produção","dp":false,"fel":"","custo":383195,"pob":28,"status":"Recusado","statusMain":"Recusado","analise":"Paulo Sá (Manut) - Confirmar viabilidade para executar na UMS","semCron":false,"st":"..........E.","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,14,178909,204286],[0,0,0,0]]},{"src":"sob","area":"Sem orçamento aprovado","eng":null,"manual":null,"sol":"Tayane Castro","nome":"Reabertura ABL-84 Compra de LDHI","ativo":"ABL (Forte)","cat":"Desenvolvimento de Produção","dp":true,"fel":"","custo":4029660,"pob":0,"status":"Pacote perdas","statusMain":"Recusado","analise":"não será na UMS","semCron":false,"st":"....$.......","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,4029660,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"sob","area":"Sem orçamento aprovado","eng":"Leonardo Angelim","manual":null,"sol":"Leonardo Angelim","nome":"Upgrade Metering Diesel da TG's","ativo":"ABL (Forte)","cat":"Eficiência de Produção","dp":false,"fel":"","custo":310000,"pob":0,"status":"Pacote perdas","statusMain":"Recusado","analise":"não será na UMS","semCron":false,"st":"...$........","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,310000,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"sob","area":"Sem orçamento aprovado","eng":"Leonardo Angelim","manual":null,"sol":"Leonardo Angelim","nome":"Upgrade VXL","ativo":"ABL (Forte)","cat":"Eficiência de Produção","dp":false,"fel":"","custo":207382,"pob":7,"status":"Pacote perdas","statusMain":"Recusado","analise":"Angelim  - não será executado na UMS","semCron":false,"st":"..E.........","mm":[[0,0,0,0],[0,0,0,0],[1,7,175838,31545],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{"src":"sob","area":"Sem orçamento aprovado","eng":null,"manual":null,"sol":"Miguel Abreu","nome":"Instalação de uma LG no vaso flash de glicol","ativo":"ABL (Forte)","cat":"Eficiência de Produção","dp":false,"fel":"","custo":208289,"pob":0,"status":"Pacote perdas","statusMain":"Recusado","analise":"Michel - Será Executado na UMS / Atividades no TA","semCron":true,"st":"............","mm":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]}];
+const MES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const ENGS = [
+  {n:'Lenon Reis', s:'Frade e Wahoo'},
+  {n:'Mariana Souza', s:'ABL'},
+  {n:'Leonardo Angelim', s:'ABL'},
+  {n:'Lidiane Fernandes', s:'Polvo e TBMT'},
+  {n:'Josimar Mello', s:'Peregrino'},
+  {n:'Alice dos Santos', s:'TBD'}
+];
+const ABL = ['Mariana Souza','Leonardo Angelim'];
+const BYATV = {'Frade':'Lenon Reis','Bravo (TBMT)':'Lidiane Fernandes','Polvo A':'Lidiane Fernandes','FPSO Peregrino':'Josimar Mello','WHP-A':'Josimar Mello','WHP-B':'Josimar Mello','WHP-C':'Josimar Mello'};
+const SIMNAME = {mnt:'Manutenção', nav:'Naval', con:'Construção'};
+const st = {f:'todos', w:0.5, sim:new Set(), sob:true};
+const nf = new Intl.NumberFormat('pt-BR');
+const dec = new Intl.NumberFormat('pt-BR', {maximumFractionDigits:1});
+const brl = v => v >= 1e6 ? 'US$ ' + dec.format(v/1e6) + ' mi' : v >= 1e3 ? 'US$ ' + nf.format(Math.round(v/1e3)) + ' mil' : 'US$ ' + nf.format(Math.round(v));
+const brlFull = v => 'US$ ' + nf.format(Math.round(v));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const keep = i => st.f === 'todos' || (st.f === 'dp' ? i.dp : !i.dp);
+const rawSum = l => l.reduce((s,i) => s + i.custo, 0);
+const capex = l => l.reduce((s,i) => s + (i.dp ? 0 : i.custo), 0);
+const first = i => { const k = i.st.search(/[E$]/); return k < 0 ? 99 : k; };
+const byStart = (a,b) => first(a) - first(b) || a.nome.localeCompare(b.nome, 'pt-BR');
+const loadOf = (i, w) => [...i.st].reduce((s,c) => s + (c === 'E' ? 1 : c === '$' ? w : 0), 0);
+
+// Atribui cada atividade do conjunto a um engenheiro. O balanceamento de ABL usa peso fixo de 0,5
+// e não depende do filtro de categoria nem do controle de peso.
+function assign(sims, sob) {
+  const pool = DATA.filter(i => i.src === 'proj' || i.src === 'ta' || sims.has(i.src) || (sob && i.src === 'sob'));
+  const load = Object.fromEntries(ENGS.map(e => [e.n, 0]));
+  const fixed = i => i.eng || i.manual;
+  pool.filter(fixed).forEach(i => { load[fixed(i)] += loadOf(i, 0.5); });
+  const out = pool.filter(fixed).map(i => ({...i, owner: fixed(i), alloc: !i.eng}));
+  pool.filter(i => !fixed(i)).sort(byStart).forEach(i => {
+    let o = BYATV[i.ativo];
+    if (!o) o = load[ABL[0]] <= load[ABL[1]] ? ABL[0] : ABL[1];
+    load[o] += loadOf(i, 0.5);
+    out.push({...i, owner: o, alloc: true});
+  });
+  return out;
+}
+function counts(list) {
+  return MES.map((_, m) => ({
+    e: list.filter(i => i.st[m] === 'E').length,
+    a: list.filter(i => i.st[m] === '$').length,
+    s: list.filter(i => i.src === 'sob' && i.st[m] !== '.').length
+  }));
+}
+function peakOf(c) {
+  const p = c.reduce((b, x, k) => { const l = x.e + st.w * x.a; return l > b.l ? {l, k, x} : b; }, {l: -1, k: 0, x: c[0]});
+  return p.l > 0 ? `${MES[p.k]}: ${p.x.e} exec.${p.x.a ? ' + ' + p.x.a : ''}` : '–';
+}
+
+function renderKpis(list) {
+  const dp = list.filter(i => i.dp);
+  const sim = list.filter(i => SIMNAME[i.src]);
+  const tot = capex(list);
+  const comCart = ENGS.filter(e => list.some(i => i.owner === e.n)).length;
+  const sob = list.filter(i => i.src === 'sob');
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi"><div class="v">${list.length}</div><div class="l">atividades na carteira${sim.length ? ', ' + sim.length + ' delas simuladas' : ''}</div></div>
+    <div class="kpi"><div class="v">${brl(tot)}</div><div class="l">CAPEX total, sem Desenvolvimento da Produção</div></div>
+    <div class="kpi dp"><div class="v">${dp.length}</div><div class="l">de Desenvolvimento da Produção, ${brl(rawSum(dp))}, fora do total de CAPEX</div></div>
+    <div class="kpi"><div class="v">${comCart} de ${ENGS.length}</div><div class="l">engenheiros com carteira neste recorte</div></div>` +
+    (sob.length ? `<div class="kpi sob"><div class="v">${sob.length}</div><div class="l">sem orçamento aprovado (ABL), ${brl(capex(sob))}, sem Desenvolvimento da Produção, já somadas acima</div></div>` : '');
+}
+
+function heatHtml(groups, label, all, extra) {
+  let maxLoad = 0;
+  const rows = groups.map(g => {
+    const c = counts(g.its);
+    c.forEach(x => { x.l = x.e + st.w * x.a; maxLoad = Math.max(maxLoad, x.l); });
+    return {g, c};
+  });
+  const team = counts(all);
+  const scale = Math.max(maxLoad, 1);
+  const cell = x => {
+    if (!x.e && !x.a) return '<div class="c z">·</div>';
+    const lvl = Math.max(x.l / scale, 0.12);
+    return `<div class="c${lvl > 0.5 ? ' hi' : ''}${!x.e ? ' aqonly' : ''}" style="--lvl:${lvl.toFixed(2)}"><b>${x.e || ''}</b>${x.a ? `<small>+${x.a}</small>` : ''}${x.s ? '<i class="dot"></i>' : ''}</div>`;
+  };
+  let h = `<thead><tr><th class="l sticky">${label}</th>` + MES.map(m => `<th>${m}</th>`).join('') + '<th>Atividades</th><th>CAPEX</th><th>Pico</th>' + (extra ? extra.head : '') + '</tr></thead><tbody>';
+  rows.forEach(({g, c}) => {
+    h += `<tr><th class="l sticky name" scope="row">${esc(g.n)}<small>${esc(g.s)}</small></th>` +
+      c.map((x, k) => `<td class="m" title="${MES[k]}: ${x.e} em execução, ${x.a} só com custo${x.s ? ` (${x.s} sem orçamento aprovado)` : ''}">${cell(x)}</td>`).join('') +
+      `<td>${g.its.length}</td><td>${g.its.length ? brl(capex(g.its)) : '–'}</td><td>${g.its.length ? peakOf(c) : '–'}</td>${extra ? extra.cells(g) : ''}</tr>`;
+  });
+  h += '</tbody><tfoot><tr><td class="l sticky">Total</td>' +
+    team.map(x => `<td>${x.e}${x.a ? `<small style="font-weight:400;color:var(--muted)"> +${x.a}</small>` : ''}</td>`).join('') +
+    `<td>${all.length}</td><td>${brl(capex(all))}</td><td>${peakOf(team)}</td>${extra ? extra.foot : ''}</tr></tfoot>`;
+  return h;
+}
+
+const ATOT = {"ABL (Forte)": 80.04, "Bravo (TBMT)": 3.637, "Frade": 35.077, "FPSO Peregrino": 8.389, "WHP-A": 1.664, "WHP-B": 1.145, "WHP-C": 1.012, "Polvo A": 1.694};
+const ATAB = {'Frade':35.1,'ABL (Forte)':80.0,'Bravo (TBMT)':3.6,'Polvo A':1.7,'FPSO Peregrino':8.4,'WHP-A':2.8,'WHP-B':1.3,'WHP-C':1.0};
+const mi = (v, d) => 'US$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d}) + ' mi';
+const sgn = v => (v > 0.005 ? '+' : v < -0.005 ? '−' : '') + Math.abs(v).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const ATIVOS = ['Frade','ABL (Forte)','Bravo (TBMT)','Polvo A','FPSO Peregrino','WHP-A','WHP-B','WHP-C'];
+function renderHeat(list) {
+  document.getElementById('heat').innerHTML = heatHtml(
+    ENGS.map(e => ({n: e.n, s: e.s, its: list.filter(i => i.owner === e.n)})), 'Engenheiro', list);
+  document.getElementById('heatAtv').innerHTML = heatHtml(
+    ATIVOS.map(a => {
+      const its = list.filter(i => i.ativo === a);
+      const who = {};
+      its.forEach(i => { who[i.owner] = (who[i.owner] || 0) + 1; });
+      const s = Object.entries(who).sort((x, y) => y[1] - x[1]).map(([n, q]) => `${n} (${q})`).join(', ') || 'sem atividades';
+      return {n: a, s, its};
+    }), 'Ativo', list);
+  renderConf(list);
+}
+
+function renderConf(list) {
+  const nota = {'WHP-A': 'A tabela tem o Upgrade do PAGA duas vezes (2 × 0,56)', 'WHP-B': 'Sem explicação ainda'};
+  let h = '<thead><tr><th class="l">Ativo</th><th>CAPEX no painel</th><th>CAPEX total do ativo (todas as áreas)</th><th>Sua tabela</th><th>Diferença</th><th class="l">Observação</th></tr></thead><tbody>';
+  let sp = 0, st_ = 0, sa = 0;
+  ATIVOS.forEach(a => {
+    const p = capex(list.filter(i => i.ativo === a)) / 1e6;
+    sp += p; st_ += ATOT[a]; sa += ATAB[a];
+    h += `<tr><th class="l" scope="row">${esc(a)}</th><td>${mi(p, 2)}</td><td>${mi(ATOT[a], 2)}</td><td>${mi(ATAB[a], 1)}</td><td>${sgn(ATOT[a] - ATAB[a])}</td><td class="l">${esc(nota[a] || '')}</td></tr>`;
+  });
+  h += `</tbody><tfoot><tr><td class="l">Total</td><td>${mi(sp, 2)}</td><td>${mi(st_, 2)}</td><td>${mi(sa, 1)}</td><td>${sgn(st_ - sa)}</td><td></td></tr></tfoot>`;
+  document.getElementById('conf').innerHTML = h;
+}
+
+function renderCmp(withSim) {
+  const sec = document.getElementById('cmp');
+  if (!st.sim.size && !st.sob) { sec.hidden = true; return; }
+  sec.hidden = false;
+  const a = assign(new Set(), false).filter(keep), b = withSim;
+  let h = '<thead><tr><th class="l sticky">Engenheiro</th><th>Atividades</th><th>CAPEX</th><th>Pico</th></tr></thead><tbody>';
+  ENGS.forEach(e => {
+    const x = a.filter(i => i.owner === e.n), y = b.filter(i => i.owner === e.n);
+    const d = y.length - x.length;
+    h += `<tr><th class="l sticky name" scope="row">${esc(e.n)}<small>${esc(e.s)}</small></th>` +
+      `<td>${x.length} → <b>${y.length}</b>${d ? ` <small style="color:var(--aq)">+${d}</small>` : ''}</td>` +
+      `<td>${x.length ? brl(capex(x)) : '–'} → <b>${y.length ? brl(capex(y)) : '–'}</b></td>` +
+      `<td>${x.length ? peakOf(counts(x)) : '–'} → <b>${y.length ? peakOf(counts(y)) : '–'}</b></td></tr>`;
+  });
+  document.getElementById('cmpt').innerHTML = h + '</tbody>';
+}
+
+function ganttTable(its) {
+  let h = '<div class="wrap"><table class="gantt"><thead><tr><th class="l">Atividade</th><th>Ativo</th><th>FEL</th><th>CAPEX</th><th>POB·dia</th>' +
+    MES.map(m => `<th>${m}</th>`).join('') + '</tr></thead><tbody>';
+  its.forEach(i => {
+    const tags = (i.dp ? '<span class="tag dp">Desenv. Produção</span>' : `<span class="tag">${esc(i.cat)}</span>`) +
+      (i.src === 'sob' ? `<span class="tag sob">Sem orçamento aprovado</span>${i.status === 'Pacote perdas' ? '<span class="tag">Pacote perdas</span>' : ''}` : '') +
+      (SIMNAME[i.src] ? `<span class="tag sim">Simulação: ${SIMNAME[i.src]}</span>` : '') +
+      (i.src === 'ta' ? '<span class="tag pp">Parada Programada</span>' : '') +
+      (i.area === 'Grandes Manutenções' ? '<span class="tag pp">Grande manutenção</span>' : '');
+    h += `<tr class="${i.dp ? 'dprow' : ''}${i.src === 'sob' ? ' sobrow' : ''}"><td class="proj"><div class="t">${esc(i.nome)}</div>` +
+      (i.alloc ? `<div class="sol">Solicitante: ${esc(i.sol)}${i.manual && i.src !== 'sob' ? '. Atribuída pela coordenação' : ''}</div>` : '') +
+      (i.analise ? `<div class="sol">Análise: ${esc(i.analise)}${i.semCron ? '. Sem cronograma mensal' : ''}</div>` : '') + `<div class="b">${tags}</div></td>` +
+      `<td>${esc(i.ativo)}</td><td>${esc(i.fel || '–')}</td><td class="v${i.dp ? ' out' : ''}"${i.dp ? ' title="Fora do total de CAPEX (Desenvolvimento da Produção)"' : ''}>${i.custo < 1 ? 'simbólico' : brlFull(i.custo)}${i.dp ? '<small class="fora">fora do total</small>' : ''}</td><td class="v">${i.pob ? nf.format(i.pob) : '–'}</td>`;
+    i.mm.forEach((m, k) => {
+      const s = i.st[k];
+      const tip = `${MES[k]}: ${m[0] ? 'POB ' + m[0] + ' pessoa(s) por ' + m[1] + ' dia(s)' : 'sem POB'}; serviço ${brlFull(m[2])}; material ${brlFull(m[3])}`;
+      const sb = i.src === 'sob' ? ' sob' : '';
+      h += `<td class="g" title="${esc(tip)}">${s === 'E' ? `<span class="cell e${sb}"></span>` : s === '$' ? `<span class="cell a${sb}"></span>` : ''}</td>`;
+    });
+    h += '</tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+
+function renderCart(list) {
+  let h = '';
+  ENGS.forEach(e => {
+    const its = list.filter(i => i.owner === e.n).sort(byStart);
+    const dp = its.filter(i => i.dp).length;
+    const sim = its.filter(i => SIMNAME[i.src]).length;
+    const sobn = its.filter(i => i.src === 'sob').length;
+    h += `<details class="eng" ${its.length ? 'open' : ''}><summary><span class="nm">${esc(e.n)}</span>` +
+      `<span class="meta">${esc(e.s)}</span>` +
+      `<span class="meta"><b>${its.length}</b> atividades${dp ? `, <b>${dp}</b> de Desenvolvimento da Produção` : ''}${sim ? `, <b>${sim}</b> simuladas` : ''}${sobn ? `, <b style="color:var(--bad)">${sobn}</b> sem orçamento aprovado` : ''}</span>` +
+      `<span class="meta">${its.length ? '<b>' + brl(capex(its)) + '</b> CAPEX' : ''}</span></summary>`;
+    h += its.length ? `<div class="body">${ganttTable(its)}</div>` : '<p class="empty">Nenhuma atividade neste recorte.</p>';
+    h += '</details>';
+  });
+  document.getElementById('cart').innerHTML = h;
+}
+
+function render() {
+  const withSim = assign(st.sim, st.sob);
+  const list = withSim.filter(keep);
+  renderKpis(list); renderHeat(list); renderCmp(withSim); renderCart(list);
+}
+['mnt','nav','con'].forEach(k => {
+  const x = DATA.filter(i => i.src === k);
+  document.getElementById('n-' + k).textContent = `(${x.length} · ${brl(capex(x))})`;
+});
+document.querySelectorAll('button[data-f]').forEach(b => b.addEventListener('click', () => {
+  st.f = b.dataset.f;
+  document.querySelectorAll('button[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  render();
+}));
+document.querySelectorAll('button[data-sob]').forEach(b => b.addEventListener('click', () => {
+  st.sob = b.dataset.sob === '1';
+  document.querySelectorAll('button[data-sob]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  render();
+}));
+document.querySelectorAll('input[data-sim]').forEach(c => c.addEventListener('change', () => {
+  c.checked ? st.sim.add(c.dataset.sim) : st.sim.delete(c.dataset.sim);
+  render();
+}));
+const peso = document.getElementById('peso'), pesoOut = document.getElementById('pesoOut');
+peso.addEventListener('input', () => { st.w = parseFloat(peso.value); pesoOut.textContent = dec.format(st.w); render(); });
+render();
+</script>
+</body>
+</html>
