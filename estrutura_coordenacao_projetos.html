@@ -247,7 +247,7 @@ const P0 = [
   {id:'everton', name:'Everton Francioni',tags:[], at:'estf'},
   {id:'marim',   name:'Felipe Marim',     tags:[], at:'estf'},
   {id:'villela', name:'Luis Villela',     tags:[], at:'estf'},
-  {id:'thiago',  name:'Thiago',           tags:[], at:'et'},
+  {id:'thiago',  name:'Thiago Valle',           tags:[], at:'et'},
   {id:'paulo',   name:'Paulo Ragoni',     tags:[], at:'pei'},
   {id:'alberto', name:'Alberto Braz',     tags:['CN'], at:'cn'},
   {id:'huer',    name:'Huericson Vinicius',tags:['CS'], at:'cs'},
@@ -255,7 +255,7 @@ const P0 = [
   {id:'vini',    name:'Vinicius Mihaillof',tags:[], at:'pl2'}
 ];
 
-const KEY = 'prio-coord-proj-v1';
+const KEY = 'prio-coord-proj-v2';
 const initial = () => ({
   people: P0.map(p => ({id:p.id, name:p.name, carga:p.carga || null, tags:p.tags.slice()})),
   loc: Object.fromEntries(P0.map(p => [p.id, p.at])),
@@ -376,7 +376,7 @@ function render(){
   if (pick) { const nm = pick.k === 'p' ? personOf(pick.id).name : ATTR.find(a => a.id === pick.id).name;
     $('selT').textContent = pick.k === 'p' ? `Movendo ${nm} — clique na função de destino` : `Atribuindo "${nm}" — clique no cartão da pessoa (ou na bandeja para liberar)`; s.classList.add('on'); }
   else s.classList.remove('on');
-  $('foot').innerHTML = `As alterações ficam salvas neste navegador. Carga por pessoa: projetos na carteira (Órion + Sustentação/Incremento) do <b>Plano de Trabalho 2027 · Carteira CAPEX Topside</b>; os projetos de Nicole Risso constam com Leonardo Angelim, como no plano. Nomes de Alice Silva e Josimar Soares seguem a proposta; no plano constam como Alice dos Santos e Josimar Mello.`;
+  $('foot').innerHTML = `As alterações ficam salvas neste navegador. Carga por pessoa: projetos na carteira (Órion + Sustentação/Incremento) do <b>Plano de Trabalho 2027 · Carteira CAPEX Topside</b>; os projetos de Nicole Risso constam com Leonardo Angelim, como no plano. No plano, Alice Silva consta como Alice dos Santos e Josimar Soares como Josimar Mello (mesmas pessoas).`;
 }
 
 /* ============================================================ ações */
