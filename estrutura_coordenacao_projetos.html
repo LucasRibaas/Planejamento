@@ -286,8 +286,7 @@ footer{padding:6px var(--gutter) 40px;color:var(--muted);font-size:12px;font-wei
 <main>
   <div id="board"></div>
   <div class="legend">
-    <span><b>DES</b> = Desenvolvimento · <b>OP</b> = Operação (conforme o quadro)</span>
-    <span><b>UMS</b> = alocada na UMS</span><span>A cor do cartão acompanha a célula onde a pessoa está</span><span><b>T</b> = terceiro / consultor</span>
+    <span>A cor do cartão acompanha a célula onde a pessoa está</span><span><b>T</b> = terceiro / consultor</span>
     <span><b>CN / CS</b> = Construção Norte / Sul (conforme o quadro)</span>
     <span>Projetos e CAPEX seguem a aba Carga da equipe do plano de trabalho e acompanham a pessoa quando ela muda de cluster</span>
   </div>
@@ -361,12 +360,12 @@ const ATTR = [
 ];
 
 const P0 = [
-  {id:'mariana', name:'Mariana Souza',    carga:'Mariana Souza',     tags:['DES+OP','UMS'], at:'norte'},
-  {id:'alice',   name:'Alice Silva',      carga:'Alice dos Santos',  tags:['OP','UMS'],     at:'norte'},
-  {id:'lenon',   name:'Lenon Reis',       carga:'Lenon Reis',        tags:['DES+OP'],       at:'norte'},
-  {id:'josimar', name:'Josimar Soares',   carga:'Josimar Mello',     tags:['DES+OP'],       at:'sul'},
-  {id:'lidiane', name:'Lidiane Fernandes',carga:'Lidiane Fernandes', tags:['DES+OP'],       at:'sul'},
-  {id:'angelim', name:'Leonardo Angelim', carga:'Leonardo Angelim',  tags:['OP'],           at:'sul'},
+  {id:'mariana', name:'Mariana Souza',    carga:'Mariana Souza',     tags:[], at:'norte'},
+  {id:'alice',   name:'Alice Silva',      carga:'Alice dos Santos',  tags:[],     at:'norte'},
+  {id:'lenon',   name:'Lenon Reis',       carga:'Lenon Reis',        tags:[],       at:'norte'},
+  {id:'josimar', name:'Josimar Soares',   carga:'Josimar Mello',     tags:[],       at:'sul'},
+  {id:'lidiane', name:'Lidiane Fernandes',carga:'Lidiane Fernandes', tags:[],       at:'sul'},
+  {id:'angelim', name:'Leonardo Angelim', carga:'Leonardo Angelim',  tags:[],           at:'sul'},
   {id:'rafael',  name:'Rafael Marinho',   carga:'Rafael Marinho', tags:[], at:'pool'},
   {id:'everton', name:'Everton Francioni',tags:[], at:'pool'},
   {id:'marim',   name:'Felipe Marim',     tags:[], at:'pool'},
