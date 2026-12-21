@@ -289,9 +289,10 @@ const AREAS = [
     {id:'cn', name:'Eng. de Construção · Norte', sub:'CN', cap:1},
     {id:'cs', name:'Eng. de Construção · Sul',   sub:'CS', cap:1}
   ]},
-  {id:'pla', cls:'s4', ac:'#12805C', soft:'#E1F4EB', line:'#A9DBC4', title:'Planejamento de Projetos', sub:'Nova área', funcs:[
+  {id:'pla', cls:'s4', ac:'#12805C', soft:'#E1F4EB', line:'#A9DBC4', title:'Planejamento de Projetos', sub:'Nova área · 3 Eng. de Planejamento', funcs:[
     {id:'pl1', name:'Eng. de Planejamento de Projetos', cap:1},
-    {id:'pl2', name:'Eng. de Planejamento de Projetos', cap:1}
+    {id:'pl2', name:'Eng. de Planejamento de Projetos', cap:1},
+    {id:'pl3', name:'Eng. de Planejamento de Projetos', cap:1}
   ]},
   {id:'est', cls:'s4 old', ac:'#6B7A90', soft:'#EEF1F5', line:'#CFD8E3', title:'Estudo de Engenharia', sub:'subárea deixa de existir', tag:'Será extinta', funcs:[
     {id:'estf', name:'Equipe atual · a realocar', cap:0}
@@ -324,7 +325,8 @@ const P0 = [
   {id:'alberto', name:'Alberto Braz',     tags:['CN'], at:'cn'},
   {id:'huer',    name:'Huericson Vinicius',tags:['CS'], at:'cs'},
   {id:'davi',    name:'Davi Ferreira',    tags:[], at:'pl1'},
-  {id:'vini',    name:'Vinicius Mihaillof',tags:[], at:'pl2'}
+  {id:'vini',    name:'Vinicius Mihaillof',tags:[], at:'pl2'},
+  {id:'marcos',  name:'Marcos Paulo',     tags:[], at:'pl3'}
 ];
 
 /* ---- Pool de pessoas das outras áreas (coluna "AGORA" dos slides de Manutenção e Confiabilidade) ---- */
@@ -375,7 +377,11 @@ let S = load();
 const HOT = window.claude && window.claude.hot;
 if (HOT && HOT.data && HOT.data.S && HOT.data.S.people) S = fix(HOT.data.S);
 let hist = [];
-function fix(v){ v.people.forEach(p => { const b = P0.find(x => x.id === p.id); if (b) p.carga = b.carga || null; }); return v; }
+function fix(v){
+  v.people.forEach(p => { const b = P0.find(x => x.id === p.id); if (b) p.carga = b.carga || null; });
+  P0.forEach(b => { if (!v.people.some(p => p.id === b.id)) { v.people.push({id:b.id, name:b.name, carga:b.carga || null, tags:b.tags.slice(), src:b.src || null, role:b.role || ''}); v.loc[b.id] = b.at; } });
+  return v;
+}
 function load(){ try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.people && v.loc) return fix(v); } catch(e){} return initial(); }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} if (HOT && HOT.snapshot) HOT.snapshot(() => ({S})); }
 function commit(fn){ hist.push(JSON.stringify(S)); if (hist.length > 60) hist.shift(); fn(); save(); render(); }
@@ -431,7 +437,7 @@ function cardHTML(p, fid){
       ${p.role ? `<div class="pc-k role">${esc(p.role)}</div>` : ''}
       ${(p.tags.length || (p.src && !mini)) ? `<div class="tags">${p.tags.map(t => `<span class="tag ${tagCls(t)}"${t === 'T' ? ' title="Terceiro / consultor"' : ''}>${esc(t)}</span>`).join('')}${p.src && !mini ? `<span class="tag from" title="Veio de outra área">de ${esc(SRC[p.src].short)}</span>` : ''}</div>` : ''}
       ${c ? `<div class="pc-k num"><b>${c.n}</b> projetos · <b>${usd2(c.cartV)}</b></div>
-      <div class="mx num"><span class="m cart" title="Projetos do portfólio que constam no Órion (CAPEX)">CAPEX ${c.cart}</span>${c.si ? `<span class="m" title="Sustentação e Incremento (fora do total de CAPEX): ${usd2(c.siV)}">S&amp;I ${c.si}</span>` : ''}${c.ums ? `<span class="m ums" title="Pacote UMS (sem CAPEX no Órion): ${usd2(c.umsV)}">UMS ${c.ums}</span>` : ''}${c.fora ? `<span class="m fora" title="Escopos do portfólio fora da carteira — não entram na contagem acima">Fora da carteira ${c.fora}</span>` : ''}</div>` : ''}
+      <div class="mx num">${c.cart ? `<span class="m cart" title="Projetos do portfólio que constam no Órion (CAPEX)">CAPEX ${c.cart}</span>` : ''}${c.si ? `<span class="m" title="Sustentação e Incremento (fora do total de CAPEX): ${usd2(c.siV)}">S&amp;I ${c.si}</span>` : ''}${c.ums ? `<span class="m ums" title="Pacote UMS (sem CAPEX no Órion): ${usd2(c.umsV)}">UMS ${c.ums}</span>` : ''}${c.fora ? `<span class="m fora" title="Escopos do portfólio fora da carteira — não entram na contagem acima">Fora da carteira ${c.fora}</span>` : ''}</div>` : ''}
       ${ats.length ? `<div class="ats">${ats.map(a => atHTML(a)).join('')}</div>` : ''}
     </div>
     <button class="pc-x ed" data-ren="${p.id}" type="button" title="Renomear" aria-label="Renomear ${esc(p.name)}">✎</button>
@@ -506,6 +512,8 @@ function render(){
   const nEst = members('estf').length, nPool = members('pool').length;
   const CN = AREAS[0].funcs[0].cell.ac, CS = AREAS[0].funcs[1].cell.ac;
   const inside = AREAS.filter(a => a.id !== 'pool' && !a.src), pool = AREAS.find(a => a.id === 'pool'), srcAreas = AREAS.filter(a => a.src);
+  const NOVAS = new Set(['clu', 'eng', 'con', 'pla']);
+  const nNovas = S.people.filter(p => FUNCS[S.loc[p.id]] && NOVAS.has(FUNCS[S.loc[p.id]].area)).length;
   const nVindos = S.people.filter(p => p.src && !FUNCS[S.loc[p.id]].origin).length;
   $('board').innerHTML = `
     <div class="coord">
@@ -513,7 +521,7 @@ function render(){
         <div class="coord-id"><div class="coord-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS.coord}</svg></div>
           <div><h2>Coordenação de Projetos</h2><small>Gerência de Projetos Topside · proposta de estrutura 2027</small></div></div>
         <div class="stats num">
-          <div class="st"><span>Pessoas</span><b>${S.people.length}</b></div>
+          <div class="st" title="Pessoas alocadas nas novas células: Clusters, Engenharia de Projetos, Construção e Planejamento de Projetos"><span>Pessoas</span><b>${nNovas}</b></div>
           <div class="st ${nEst ? 'warn' : 'good'}" title="Equipe de Estudo de Engenharia ainda sem destino"><span>A realocar</span><b>${nEst}</b></div>
           <div class="st ${vagas ? 'warn' : 'good'}"><span>Vagas abertas</span><b>${vagas}</b></div>
           <div class="st ${exc ? 'bad' : 'good'}"><span>Excesso</span><b>${exc}</b></div>
