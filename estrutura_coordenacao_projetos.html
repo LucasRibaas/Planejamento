@@ -331,7 +331,8 @@ const AREAS = [
     {id:'pl4', name:'Eng. de Planejamento de Projetos', cap:1}
   ]},
   {id:'sup', cls:'s4', ac:'#B5476B', soft:'#F8E6EE', line:'#E6B7CA', title:'Suporte / Materiais / Compras', sub:'Área incluída na proposta', funcs:[
-    {id:'sup1', name:'Analista de Projetos', cap:1}
+    {id:'sup1', name:'Analista de Projetos', cap:1},
+    {id:'sup2', name:'Analista de Materiais', cap:1}
   ]},
   {id:'est', cls:'s12 old', ac:'#6B7A90', soft:'#EEF1F5', line:'#CFD8E3', title:'Estudo de Engenharia', sub:'subárea deixa de existir', tag:'Será extinta', funcs:[
     {id:'estf', name:'Equipe atual · a realocar', cap:0}
@@ -367,7 +368,8 @@ const P0 = [
   {id:'vini',    name:'Vinicius Mihaillof',tags:[], at:'pl2'},
   {id:'marcos',  name:'Marcos Paulo',     tags:[], at:'pl3'},
   {id:'marcelly',name:'Marcelly Antunes', tags:[], at:'pl4'},
-  {id:'augusto', name:'Augusto Ferraz',   role:'Analista de Projetos', tags:['T'], at:'sup1'}
+  {id:'augusto', name:'Augusto Ferraz',   role:'Analista de Projetos', tags:['T'], at:'sup1'},
+  {id:'ed',      name:'Ed Wilson',        role:'Analista de Materiais', tags:['T'], at:'sup2'}
 ];
 
 /* ---- Pool de pessoas das outras áreas (coluna "AGORA" dos slides de Manutenção e Confiabilidade) ---- */
@@ -457,7 +459,7 @@ function ask(o){
 /* ---- Quadro atual de Projetos (slide "AGORA") ---- [nome, função, id na página, T = terceiro] */
 const ANTES = [
   {label:'Gerenciamento de Projetos', ppl:[['Alice dos Santos','Eng. de Projetos','alice'],['Mariana Souza','Eng. de Projetos','mariana'],['Lenon Reis','Eng. de Projetos','lenon'],
-    ['Ed Wilson','Analista de Materiais',null,'T'],['Lidiane Fernandes','Eng. de Projetos','lidiane'],['Josimar Mello','Eng. de Projetos','josimar'],
+    ['Ed Wilson','Analista de Materiais','ed','T'],['Lidiane Fernandes','Eng. de Projetos','lidiane'],['Josimar Mello','Eng. de Projetos','josimar'],
     ['Leonardo Angelim','Eng. de Projetos','angelim'],['TBD','Eng. de Projetos',null]]},
   {label:'Estudos de Engenharia', ppl:[['Rafael Marinho','Eng. de Projeto','rafael','T'],['TBD','Eng. de Projeto',null,'T'],['Everton Francioni','Eng. de Projeto','everton','T']]},
   {label:'Suporte / Materiais / Compras', ppl:[['Augusto Ferraz','Analista de Projetos','augusto','T']]},
@@ -479,7 +481,7 @@ function baHTML(){
     {l:'Construção', n:'antes: Execução de Projetos (Construção)', a:1, area:'con'},
     {l:'Planejamento de Projetos', n:'antes: Planej. de Projetos e Grandes Intervenções', a:3, area:'pla'},
     {l:'Estudos de Engenharia', n:'subárea deixa de existir', a:3, area:'est', ext:true},
-    {l:'Suporte / Materiais / Compras', n:'área incluída na proposta', a:1, area:'sup'}
+    {l:'Suporte / Materiais / Compras', n:'antes: Ed Wilson estava em Gerenciamento de Projetos', a:1, area:'sup'}
   ];
   const nNov = S.people.filter(p => FUNCS[S.loc[p.id]] && NOVAS.includes(FUNCS[S.loc[p.id]].area)).length;
   const vTot = NOVAS.reduce((s, id) => s + vagasOf(id), 0);
