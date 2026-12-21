@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <title>PRIO · Estrutura da Coordenação de Projetos 2027</title>
+<meta name="claude:search" content="Organograma interativo da proposta de estrutura da Coordenação de Projetos 2027. Áreas e funções aparecem em caixas e as pessoas em cartões que se arrastam entre elas; mostra vagas em aberto, excesso de pessoas e a carga de projetos e CAPEX por cluster Norte e Sul. Visual corporativo em azul-marinho, com painel de indicadores no topo. Também conhecido como simulador de organograma ou quadro de alocação de equipe.">
 <style>
 :root{
   --c1:#4FB0DA; --c2:#27527F; --c1-100:#E6F3FA; --c1-200:#B9DDEF; --c2-100:#E4EBF3;
@@ -47,72 +48,97 @@ button{font:inherit;color:inherit}
 
 main{padding:18px var(--gutter) 10px}
 
-/* ===== KPIs ===== */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
-.kpi{background:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 1px 3px rgb(10 34 64/.06)}
-.kpi>span{display:block;font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.kpi b{display:block;font-size:24px;font-weight:600;color:var(--navy);line-height:1.2;margin-top:2px}
-.kpi small{color:var(--muted);font-weight:300;font-size:12px}
-.kpi.warn b{color:var(--warn)} .kpi.bad b{color:var(--bad)} .kpi.good b{color:var(--good)}
-.kpi.wide{grid-column:span 2}
-.bal{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);margin:8px 0 5px}
+/* ===== Coordenação (contêiner) e células ===== */
+.coord{border-radius:24px;background:#fff;border:2px solid var(--c2);box-shadow:0 10px 34px rgb(10 34 64/.12);overflow:hidden}
+.coord-h{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;padding:18px 22px;color:#fff;background:linear-gradient(90deg,var(--navy-900),var(--navy) 50%,#0E4259 80%,var(--teal))}
+.coord-id{display:flex;align-items:center;gap:14px}
+.coord-ic{flex:none;width:48px;height:48px;border-radius:15px;background:rgb(255 255 255/.12);display:grid;place-items:center}
+.coord-ic svg,.cell-ic svg{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.coord-ic svg{width:28px;height:28px}
+.coord-id h2{margin:0;font-size:21px;font-weight:700;letter-spacing:.02em;line-height:1.15}
+.coord-id small{display:block;font-size:12px;font-weight:300;color:#B9CCDD;margin-top:2px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+.st{background:rgb(255 255 255/.1);border:1px solid rgb(255 255 255/.18);border-radius:12px;padding:6px 14px;min-width:88px}
+.st>span{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#B9CCDD;font-weight:600}
+.st>b{font-size:21px;font-weight:600;line-height:1.2}
+.st small{font-size:11px;font-weight:300;color:#B9CCDD;margin-left:4px}
+.st.warn b{color:#FFC76B} .st.bad b{color:#FF9B91} .st.good b{color:#7FE0B5}
+.st.wide{min-width:270px;flex:1;max-width:360px}
+.bal{display:flex;height:10px;border-radius:6px;overflow:hidden;background:rgb(255 255 255/.2);margin:6px 0 4px}
 .bal i{display:block;height:100%}
-.bal .n{background:var(--c2)} .bal .s{background:var(--c1)}
-.bal-l{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2)}
-.bal-l b{font-weight:600;color:var(--navy)}
+.bal-l{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:#DCE8F3}
+.bal-l b{font-weight:600;color:#fff}
+.bal-l .dt{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.coord-b{padding:16px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;background:radial-gradient(circle at 1px 1px,#CFD9E5 1px,transparent 1.5px) 0 0/18px 18px,#F4F7FB}
+.outside{margin-top:16px}
+.outside-l{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 4px 6px}
 
-/* ===== Quadro ===== */
-.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
-.area{background:#fff;border-radius:14px;box-shadow:0 1px 3px rgb(10 34 64/.07);overflow:hidden;display:flex;flex-direction:column;min-width:0}
-.area.s8{grid-column:span 8} .area.s4{grid-column:span 4} .area.s12{grid-column:span 12}
-@media (max-width:1250px){.area.s8,.area.s4{grid-column:span 6}.area.s8{grid-column:span 12}}
-@media (max-width:820px){.area.s8,.area.s4{grid-column:span 12}}
-.area-h{padding:12px 16px;color:#fff;background:linear-gradient(90deg,var(--navy-900),var(--navy) 55%,var(--teal));display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.area-h h2{margin:0;font-size:15px;font-weight:600}
-.area-h small{font-size:12px;font-weight:300;color:#C9DBEA}
-.area-h .tg{margin-left:auto;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:rgb(255 255 255/.16);border-radius:999px;padding:2px 9px}
-.area.old .area-h{background:repeating-linear-gradient(135deg,#6B7A90 0 8px,#5B6B82 8px 16px)}
-.area.old .area-h h2{text-decoration:line-through;text-decoration-thickness:1.5px}
-.area.pool .area-h{background:linear-gradient(90deg,#4A5A70,#6B7A90)}
-.area-b{padding:12px;display:grid;gap:12px;flex:1}
-.area-b.cols2{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media (max-width:820px){.area-b.cols2{grid-template-columns:1fr}}
+.cell{--ac:#27527F;--ac-soft:#E4EBF3;--ac-line:#B7C8DC;background:#fff;border-radius:18px;border:2px solid var(--ac);box-shadow:0 3px 10px rgb(10 34 64/.08);display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.cell.s8{grid-column:span 8} .cell.s4{grid-column:span 4} .cell.s12{grid-column:span 12}
+@media (max-width:1250px){.cell.s4{grid-column:span 6}.cell.s8{grid-column:span 12}}
+@media (max-width:820px){.cell.s4,.cell.s8{grid-column:span 12}}
+.cell-h{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--ac);color:#fff}
+.cell-ic{flex:none;width:40px;height:40px;border-radius:12px;background:rgb(255 255 255/.2);display:grid;place-items:center}
+.cell-ic svg{width:23px;height:23px}
+.cell-h .tt{min-width:0}
+.cell-h h3{margin:0;font-size:15px;font-weight:600;line-height:1.2}
+.cell-h small{display:block;font-size:11.5px;font-weight:300;opacity:.88;margin-top:1px}
+.occ{margin-left:auto;display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:45%}
+.occ i{width:12px;height:12px;border-radius:50%;background:#fff}
+.occ i.e{background:transparent;border:2px dashed rgb(255 255 255/.85)}
+.occ i.x{background:#FF9B91}
+.occ .pl{font-size:11px;font-weight:600;background:rgb(255 255 255/.22);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.cell-b{padding:12px;display:grid;gap:12px;flex:1;background:linear-gradient(180deg,var(--ac-soft),#fff 160px);align-content:start}
+.cell-b.cols2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:820px){.cell-b.cols2{grid-template-columns:1fr}}
+.cell.old{border-style:dashed;--ac:#6B7A90;--ac-soft:#EEF1F5;--ac-line:#CFD8E3}
+.cell.old .cell-h{background:repeating-linear-gradient(135deg,#6B7A90 0 9px,#5B6B82 9px 18px)}
+.cell.old .cell-h h3{text-decoration:line-through;text-decoration-thickness:1.5px}
+.cell.old .cell-b{background:repeating-linear-gradient(135deg,#F4F6F9 0 10px,#EEF1F5 10px 20px)}
+.ribbon{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#fff;color:#5B6B82;border-radius:999px;padding:2px 9px}
+.cell.pool{--ac:#5B6B82;--ac-soft:#EEF1F5;--ac-line:#CFD8E3}
 
-/* função */
-.fz{border:1.5px solid var(--line-2);border-radius:10px;background:var(--surface-2);display:flex;flex-direction:column;min-height:90px;transition:background .12s,border-color .12s}
-.fz.over{background:var(--c1-100);border-color:var(--c1);box-shadow:0 0 0 3px rgb(79 176 218/.25)}
-.fz.target{cursor:copy;border-style:dashed;border-color:var(--c1)}
+/* função (sub-célula) */
+.fz{background:#fff;border:2px solid var(--ac-line);border-radius:14px;display:flex;flex-direction:column;min-height:84px;transition:background .12s,border-color .12s,box-shadow .12s;overflow:hidden}
+.fz.sub{border-color:var(--ac)}
+.fz.over{background:var(--ac-soft);border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 25%,transparent)}
+.fz.target{cursor:copy;border-style:dashed;border-color:var(--ac)}
 .fz-h{display:flex;align-items:center;gap:8px;padding:8px 10px 6px}
+.fz.sub .fz-h{background:var(--ac);color:#fff;padding:9px 12px}
 .fz-h b{font-size:13px;font-weight:600;color:var(--navy);line-height:1.25}
+.fz.sub .fz-h b{color:#fff;font-size:14px}
 .fz-h .sub{display:block;font-size:11px;font-weight:300;color:var(--muted);line-height:1.3}
+.fz.sub .fz-h .sub{color:rgb(255 255 255/.85)}
 .fz-h .ttl{min-width:0;flex:1}
 .cnt{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--c2-100);color:var(--c2);white-space:nowrap}
 .cnt.full{background:var(--good-bg);color:var(--good)}
 .cnt.open{background:var(--warn-bg);color:var(--warn)}
 .cnt.exc{background:var(--bad-bg);color:var(--bad)}
 .cap{display:inline-flex;gap:2px}
-.cap button{border:1px solid var(--line-2);background:#fff;color:var(--ink-2);width:20px;height:20px;border-radius:5px;cursor:pointer;font-size:13px;line-height:1;padding:0}
-.cap button:hover{background:var(--c2);color:#fff;border-color:var(--c2)}
-.fz-b{padding:2px 8px 8px;display:flex;flex-direction:column;gap:6px;flex:1}
-.fz-m{display:flex;gap:12px;flex-wrap:wrap;padding:0 10px 8px;font-size:11.5px;color:var(--ink-2);margin-top:auto}
+.cap button{border:1px solid var(--line-2);background:#fff;color:var(--ink-2);width:20px;height:20px;border-radius:6px;cursor:pointer;font-size:13px;line-height:1;padding:0}
+.cap button:hover{background:var(--ac);color:#fff;border-color:var(--ac)}
+.fz-b{padding:8px;display:flex;flex-direction:column;gap:7px;flex:1}
+.fz-m{display:flex;gap:8px;flex-wrap:wrap;padding:0 8px 8px;margin-top:auto}
+.fz-m span{font-size:11.5px;color:var(--ink-2);background:var(--ac-soft);border-radius:8px;padding:3px 9px}
 .fz-m b{font-weight:600;color:var(--navy)}
-.fz-ativos{padding:0 10px 8px;font-size:11px;color:var(--muted);font-weight:300}
+.fz-ativos{padding:0 10px 9px;font-size:11px;color:var(--muted);font-weight:300}
 
 /* vaga */
-.vaga{border:1.5px dashed var(--line-2);border-radius:9px;padding:9px 10px;font-size:12px;color:var(--muted);font-weight:300;text-align:center;background:rgb(255 255 255/.6)}
+.vaga{border:2px dashed var(--ac-line);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--ac);font-weight:400;display:flex;align-items:center;gap:10px;background:rgb(255 255 255/.7)}
+.vaga i{flex:none;width:30px;height:30px;border-radius:50%;border:2px dashed var(--ac-line);display:grid;place-items:center;font-style:normal;font-size:16px;line-height:1;color:var(--ac)}
 
 /* cartão de pessoa */
-.pc{background:#fff;border:1px solid var(--line-2);border-left:3px solid var(--c2);border-radius:9px;padding:8px 10px;display:flex;gap:10px;align-items:flex-start;cursor:grab;position:relative;box-shadow:0 1px 2px rgb(10 34 64/.05);transition:box-shadow .12s,transform .12s}
-.pc:hover{box-shadow:0 4px 12px rgb(10 34 64/.12)}
+.pc{background:#fff;border:1px solid var(--line-2);border-left:5px solid var(--ac);border-radius:12px;padding:8px 10px;display:flex;gap:10px;align-items:flex-start;cursor:grab;position:relative;box-shadow:0 1px 3px rgb(10 34 64/.08);transition:box-shadow .12s}
+.pc:hover{box-shadow:0 5px 14px rgb(10 34 64/.16)}
 .pc.dragging{opacity:.35}
 .pc.sel{outline:2px solid var(--c1);outline-offset:1px;background:var(--c1-100)}
 .pc.target{cursor:copy;border-color:var(--c1);box-shadow:0 0 0 2px rgb(79 176 218/.3)}
 .pc.over{background:var(--c1-100);border-color:var(--c1);box-shadow:0 0 0 3px rgb(79 176 218/.35)}
-.av{flex:none;width:30px;height:30px;border-radius:50%;background:var(--c2-100);color:var(--c2);display:grid;place-items:center;font-size:11px;font-weight:600;letter-spacing:.02em}
+.av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600;letter-spacing:.02em;box-shadow:0 0 0 3px var(--ac-soft)}
 .pc-b{min-width:0;flex:1}
-.pc-n{font-size:13px;font-weight:500;color:var(--ink);line-height:1.25;word-break:break-word}
+.pc-n{font-size:13.5px;font-weight:500;color:var(--ink);line-height:1.25;word-break:break-word;padding-right:30px}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
-.tag{font-size:10px;font-weight:600;letter-spacing:.05em;border-radius:5px;padding:1px 6px;background:var(--c2-100);color:var(--c2);white-space:nowrap}
+.tag{font-size:10px;font-weight:600;letter-spacing:.05em;border-radius:5px;padding:1px 6px;background:var(--ac-soft);color:var(--ac)}
 .tag.ums{background:#D9EDF1;color:var(--teal)}
 .tag.loc{background:var(--warn-bg);color:var(--warn)}
 .pc-k{margin-top:4px;font-size:11.5px;color:var(--ink-2);font-weight:300}
@@ -120,37 +146,47 @@ main{padding:18px var(--gutter) 10px}
 .pc-x{position:absolute;top:3px;right:4px;border:0;background:transparent;color:#9AA7B8;font-size:15px;line-height:1;cursor:pointer;opacity:0;padding:2px 4px;border-radius:4px}
 .pc:hover .pc-x{opacity:1}
 .pc-x:hover{color:var(--bad);background:var(--bad-bg)}
+.pc-x.ed{right:22px;font-size:12px;top:4px}
+.pc-x.ed:hover{color:var(--c2);background:var(--c2-100)}
 
 /* atribuições de gestão */
-.at{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;border-radius:999px;padding:3px 10px 3px 8px;background:var(--c2);color:#fff;cursor:grab;white-space:nowrap;user-select:none}
-.at::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c1)}
+.at{--atc:#27527F;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;border-radius:999px;padding:3px 11px 3px 8px;background:var(--atc);color:#fff;cursor:grab;white-space:nowrap;user-select:none;box-shadow:0 1px 3px rgb(10 34 64/.2)}
+.at::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;opacity:.85}
+.at[data-aid=capex]{--atc:#12805C} .at[data-aid=port]{--atc:#6D4FB0} .at[data-aid=plano]{--atc:#C26A12}
 .at.dragging{opacity:.35}
 .at.sel{outline:2px solid var(--c1);outline-offset:2px}
-.pc .at{margin:0}
 .ats{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
-.tray{border:1.5px dashed var(--line-2);border-radius:10px;padding:10px 12px;background:#fff;transition:background .12s,border-color .12s}
+.tray{border:2px dashed var(--ac-line);border-radius:14px;padding:10px 12px;background:#fff;transition:background .12s,border-color .12s}
 .tray.over,.tray.target{background:var(--c1-100);border-color:var(--c1)}
-.tray h3{margin:0 0 2px;font-size:13px;font-weight:600;color:var(--navy)}
+.tray h4{margin:0 0 2px;font-size:13px;font-weight:600;color:var(--navy)}
 .tray p{margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:300}
 .tray .chips{display:flex;flex-wrap:wrap;gap:6px;min-height:26px;align-items:center}
-.tray .none{font-size:12px;color:var(--muted);font-weight:300;font-style:normal}
-.resp{margin-top:8px;display:grid;gap:3px;font-size:12px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:8px}
-.resp div{display:flex;gap:8px;justify-content:space-between}
-.resp span{color:var(--muted);font-weight:300}
-.resp b{font-weight:500;color:var(--navy)}
+.tray .none{font-size:12px;color:var(--muted);font-weight:300}
+.resp{margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;border-top:1px solid var(--line);padding-top:8px}
+.resp div{background:var(--surface-2);border-radius:10px;padding:6px 10px;font-size:11.5px;color:var(--muted);font-weight:300;border-left:4px solid var(--atc)}
+.resp div[data-r=capex]{--atc:#12805C} .resp div[data-r=port]{--atc:#6D4FB0} .resp div[data-r=plano]{--atc:#C26A12}
+.resp b{display:block;font-weight:500;font-size:12.5px;color:var(--navy)}
 .resp b.vz{color:var(--warn)}
 
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--muted);font-weight:300;margin:16px 0 4px}
 .legend b{font-weight:600;color:var(--ink-2)}
 footer{padding:6px var(--gutter) 40px;color:var(--muted);font-size:12px;font-weight:300;line-height:1.6}
+.modal{position:fixed;inset:0;background:rgb(6 21 41/.5);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.modal-c{background:#fff;border-radius:14px;box-shadow:0 20px 50px rgb(6 21 41/.35);width:min(460px,100%);padding:20px 22px}
+.modal-c h3{margin:0 0 6px;font-size:16px;font-weight:600;color:var(--navy)}
+.modal-c p{margin:0 0 12px;font-size:13px;color:var(--ink-2);font-weight:300;white-space:pre-line}
+.modal-c input,.modal-c textarea{width:100%;border:1px solid var(--line-2);border-radius:8px;padding:9px 11px;font:inherit;font-size:13.5px;margin-bottom:14px}
+.modal-c textarea{height:240px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.modal-a{display:flex;justify-content:flex-end;gap:8px}
 .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:var(--navy-900);color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:all .25s;z-index:90}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media print{
-  .tools,.toast,.pc-x,.cap{display:none!important}
+  .tools,.toast,.pc-x,.cap,.modal{display:none!important}
   html,body{background:#fff}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .area,.kpi{box-shadow:none;break-inside:avoid;border:1px solid var(--line-2)}
+  .cell,.coord{box-shadow:none;break-inside:avoid}
 }
 </style>
 </head>
@@ -167,24 +203,23 @@ footer{padding:6px var(--gutter) 40px;color:var(--muted);font-size:12px;font-wei
   <button class="btn" id="bUndo" type="button" disabled>↶ Desfazer</button>
   <button class="btn" id="bAdd" type="button">+ Adicionar pessoa</button>
   <button class="btn" id="bCopy" type="button">Copiar estrutura (texto)</button>
-  <button class="btn" id="bPrint" type="button">Imprimir / PDF</button>
   <button class="btn" id="bReset" type="button">Restaurar proposta inicial</button>
   <span class="sel" id="sel"><span id="selT"></span><button type="button" id="selX" aria-label="Cancelar seleção">×</button></span>
-  <span class="hint">Arraste o cartão · ou clique no cartão e depois na função de destino · duplo clique no nome renomeia</span>
+  <span class="hint">Arraste o cartão · ou clique no cartão e depois na função de destino · ✎ no cartão renomeia</span>
 </div></div>
 
 <main>
-  <div class="kpis" id="kpis"></div>
-  <div class="board" id="board"></div>
+  <div id="board"></div>
   <div class="legend">
     <span><b>DES</b> = Desenvolvimento · <b>OP</b> = Operação (conforme o quadro)</span>
-    <span><b>UMS</b> = alocada na UMS</span>
+    <span><b>UMS</b> = alocada na UMS</span><span>A cor do cartão acompanha a célula onde a pessoa está</span>
     <span><b>CN / CS</b> = Construção Norte / Sul (conforme o quadro)</span>
     <span>Carteira = projetos da carteira CAPEX 2027 do plano de trabalho; acompanha a pessoa quando ela muda de cluster</span>
   </div>
 </main>
 <footer id="foot"></footer>
 <div class="toast" id="toast"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="modal-c"><h3 id="mT"></h3><p id="mP"></p><div id="mIn"></div><div class="modal-a"><button class="btn" id="mNo" type="button">Cancelar</button><button class="btn pri" id="mOk" type="button">OK</button></div></div></div>
 
 <script>
 /* ============================================================
@@ -201,30 +236,39 @@ const CARGA = {
   'Leonardo Angelim': {proj:14, capex:4370576.02, ativos:['WHP-B','WHP-C','ABL (Forte)']}
 };
 
+const ICONS = {
+  coord:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7l3 9M16 7l-3 9M8.5 6h7"/>',
+  clu:'<path d="M12 21s-6-5.2-6-10a6 6 0 0112 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>',
+  eng:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
+  con:'<path d="M3 20h18M6 20V9l9-4M6 9h9M15 5v5"/><path d="M15 10v4"/><circle cx="15" cy="15.5" r="1.5"/>',
+  pla:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3M12.5 14h3.5M8 17h5"/>',
+  est:'<path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h10"/>',
+  pool:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 2 4 5"/>'
+};
 const AREAS = [
-  {id:'clu', cls:'s8', title:'Execução de Projetos · Clusters', sub:'Engenheiros de projetos divididos por cluster', cols:2, funcs:[
-    {id:'norte', name:'Cluster Norte', cap:3},
-    {id:'sul',   name:'Cluster Sul',   cap:3}
+  {id:'clu', cls:'s8', ac:'#27527F', soft:'#E4EBF3', line:'#B7C8DC', title:'Execução de Projetos · Clusters', sub:'Engenheiros de projetos divididos por cluster', cols:2, funcs:[
+    {id:'norte', name:'Cluster Norte', cap:3, sub:'', cell:{ac:'#2A6FB0', soft:'#E3EEF8', line:'#B4CFE8'}},
+    {id:'sul',   name:'Cluster Sul',   cap:3, sub:'', cell:{ac:'#0F8C8C', soft:'#DDF2F1', line:'#A6D9D6'}}
   ], tray:true},
-  {id:'eng', cls:'s4', title:'Engenharia de Projetos', sub:'Nova área', funcs:[
+  {id:'eng', cls:'s4', ac:'#6D4FB0', soft:'#EDE8F7', line:'#CBBEE8', title:'Engenharia de Projetos', sub:'Nova área', funcs:[
     {id:'ee',  name:'Eng. Eletricista', cap:1},
     {id:'ei',  name:'Eng. Instrumentista', cap:1},
     {id:'et',  name:'Eng. Tubulação', cap:1},
     {id:'pei', name:'Projetista E&I', cap:1},
     {id:'pte', name:'Projetista Tubulação e Estrutura', cap:1}
   ]},
-  {id:'con', cls:'s4', title:'Construção', sub:'2 Eng. de Construção', funcs:[
+  {id:'con', cls:'s4', ac:'#C26A12', soft:'#FCEEDD', line:'#F0C998', title:'Construção', sub:'2 Eng. de Construção', funcs:[
     {id:'cn', name:'Eng. de Construção · Norte', sub:'CN', cap:1},
     {id:'cs', name:'Eng. de Construção · Sul',   sub:'CS', cap:1}
   ]},
-  {id:'pla', cls:'s4', title:'Planejamento de Projetos', sub:'Nova área', funcs:[
+  {id:'pla', cls:'s4', ac:'#12805C', soft:'#E1F4EB', line:'#A9DBC4', title:'Planejamento de Projetos', sub:'Nova área', funcs:[
     {id:'pl1', name:'Eng. de Planejamento de Projetos', cap:1},
     {id:'pl2', name:'Eng. de Planejamento de Projetos', cap:1}
   ]},
-  {id:'est', cls:'s4 old', title:'Estudo de Engenharia', sub:'subárea deixa de existir', tag:'A extinguir', funcs:[
-    {id:'estf', name:'Equipe atual', cap:0}
+  {id:'est', cls:'s4 old', ac:'#6B7A90', soft:'#EEF1F5', line:'#CFD8E3', title:'Estudo de Engenharia', sub:'subárea deixa de existir', tag:'Será extinta', funcs:[
+    {id:'estf', name:'Equipe atual · a realocar', cap:0}
   ]},
-  {id:'pool', cls:'s12 pool', title:'Sem alocação', sub:'Pessoas fora da estrutura proposta (reserva)', funcs:[
+  {id:'pool', cls:'s12 pool', ac:'#5B6B82', soft:'#EEF1F5', line:'#CFD8E3', title:'Sem alocação', sub:'Pessoas fora da estrutura proposta (reserva)', funcs:[
     {id:'pool', name:'Disponíveis para realocar', cap:0}
   ]}
 ];
@@ -263,9 +307,11 @@ const initial = () => ({
   cap: {}
 });
 let S = load();
+const HOT = window.claude && window.claude.hot;
+if (HOT && HOT.data && HOT.data.S && HOT.data.S.people) S = HOT.data.S;
 let hist = [];
 function load(){ try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.people && v.loc) return v; } catch(e){} return initial(); }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} if (HOT && HOT.snapshot) HOT.snapshot(() => ({S})); }
 function commit(fn){ hist.push(JSON.stringify(S)); if (hist.length > 60) hist.shift(); fn(); save(); render(); }
 
 /* ============================================================ helpers */
@@ -278,6 +324,22 @@ const personOf = id => S.people.find(p => p.id === id);
 const members = fid => S.people.filter(p => S.loc[p.id] === fid);
 const carga = p => p.carga ? CARGA[p.carga] : null;
 function toast(t){ const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1900); }
+
+/* diálogo próprio (prompt/confirm não funcionam no frame do artifact) */
+function ask(o){
+  return new Promise(res => {
+    const m = $('modal'), inp = $('mIn');
+    $('mT').textContent = o.title; $('mP').textContent = o.text || '';
+    inp.innerHTML = o.input === 'area' ? `<textarea id="mV" readonly></textarea>` : o.input ? `<input id="mV" type="text" autocomplete="off">` : '';
+    const v = $('mV'); if (v) v.value = o.value || '';
+    $('mOk').textContent = o.ok || 'OK'; $('mNo').style.display = o.noCancel ? 'none' : '';
+    m.classList.add('on'); (v || $('mOk')).focus(); if (v && o.input === 'area') v.select();
+    const done = r => { m.classList.remove('on'); $('mOk').onclick = $('mNo').onclick = m.onkeydown = null; res(r); };
+    $('mOk').onclick = () => done(v ? v.value : true);
+    $('mNo').onclick = () => done(null);
+    m.onkeydown = e => { if (e.key === 'Escape') done(null); if (e.key === 'Enter' && o.input === true) done(v.value); };
+  });
+}
 
 /* ============================================================ render */
 let pick = null;   /* seleção por clique: {k:'p'|'a', id} */
@@ -298,11 +360,12 @@ function cardHTML(p, fid){
   return `<div class="pc${isSel?' sel':''}${tgt?' target':''}" draggable="true" data-pid="${p.id}" tabindex="0" title="${c ? 'Ativos: ' + esc(c.ativos.join(', ')) : esc(p.name)}">
     <div class="av">${esc(ini(p.name))}</div>
     <div class="pc-b">
-      <div class="pc-n" data-ren="${p.id}">${esc(p.name)}</div>
+      <div class="pc-n">${esc(p.name)}</div>
       ${p.tags.length ? `<div class="tags">${p.tags.map(t => `<span class="tag ${tagCls(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
       ${c ? `<div class="pc-k num"><b>${c.proj}</b> projetos · <b>${usd(c.capex)}</b></div>` : ''}
       ${ats.length ? `<div class="ats">${ats.map(a => atHTML(a)).join('')}</div>` : ''}
     </div>
+    <button class="pc-x ed" data-ren="${p.id}" type="button" title="Renomear" aria-label="Renomear ${esc(p.name)}">✎</button>
     <button class="pc-x" data-del="${p.id}" type="button" title="Remover pessoa" aria-label="Remover ${esc(p.name)}">×</button>
   </div>`;
 }
@@ -311,16 +374,18 @@ function atHTML(a){
   return `<span class="at${isSel?' sel':''}" draggable="true" data-aid="${a.id}" tabindex="0" title="Arraste para outro engenheiro ou para a bandeja">${esc(a.name)}</span>`;
 }
 
+function acStyle(o){ return o ? ` style="--ac:${o.ac};--ac-soft:${o.soft};--ac-line:${o.line}"` : ''; }
+
 function funcHTML(f){
   const m = members(f.id), cap = capOf(f), n = m.length;
   let cnt = '';
   if (cap > 0) { const cls = n > cap ? 'exc' : n === cap ? 'full' : 'open'; cnt = `<span class="cnt ${cls} num">${n}/${cap}${n > cap ? ' · excesso' : n < cap ? ' · vaga' : ''}</span>`; }
   else cnt = `<span class="cnt num">${n}</span>`;
-  const vagas = cap > n ? Array.from({length:cap-n}, () => `<div class="vaga">Vaga em aberto</div>`).join('') : '';
+  const vagas = cap > n ? Array.from({length:cap-n}, () => `<div class="vaga"><i>+</i>Vaga em aberto</div>`).join('') : '';
   const resizable = f.cap > 0;
   const t = f.area === 'clu' ? totals(f.id) : null;
   const tgt = pick && pick.k === 'p';
-  return `<div class="fz${tgt?' target':''}" data-fid="${f.id}">
+  return `<div class="fz${f.cell?' sub':''}${tgt?' target':''}" data-fid="${f.id}"${acStyle(f.cell)}>
     <div class="fz-h"><div class="ttl"><b>${esc(f.name)}</b>${f.sub ? `<span class="sub">${esc(f.sub)}</span>` : ''}</div>
       ${cnt}
       ${resizable ? `<span class="cap"><button type="button" data-cap="${f.id}" data-d="-1" title="Remover vaga" aria-label="Remover vaga">−</button><button type="button" data-cap="${f.id}" data-d="1" title="Abrir vaga" aria-label="Abrir vaga">+</button></span>` : ''}
@@ -334,48 +399,61 @@ function trayHTML(){
   const free = ATTR.filter(a => !S.attr[a.id] || !personOf(S.attr[a.id]));
   const tgt = pick && pick.k === 'a';
   return `<div class="tray${tgt?' target':''}" data-tray="1">
-    <h3>Atribuições de gestão (transversais)</h3>
-    <p>Um engenheiro de projetos precisa olhar estas três frentes. Arraste a etiqueta para o cartão de quem vai assumir; ela aparece no cartão da pessoa.</p>
+    <h4>Gestão transversal · atribuições de um engenheiro de projetos</h4>
+    <p>Arraste a etiqueta para o cartão de quem vai assumir; ela passa a aparecer no cartão da pessoa.</p>
     <div class="chips">${free.length ? free.map(a => atHTML(a)).join('') : `<span class="none">Todas atribuídas — arraste uma etiqueta de volta para cá para liberá-la.</span>`}</div>
-    <div class="resp">${ATTR.map(a => { const p = S.attr[a.id] && personOf(S.attr[a.id]); return `<div><span>${esc(a.name)}</span><b class="${p?'':'vz'}">${p ? esc(p.name) : 'sem responsável'}</b></div>`; }).join('')}</div>
+    <div class="resp">${ATTR.map(a => { const p = S.attr[a.id] && personOf(S.attr[a.id]); return `<div data-r="${a.id}">${esc(a.name)}<b class="${p?'':'vz'}">${p ? esc(p.name) : 'sem responsável'}</b></div>`; }).join('')}</div>
   </div>`;
 }
 
-function render(){
-  /* quadro */
-  $('board').innerHTML = AREAS.map(a => {
-    const funcs = a.funcs.map(f => FUNCS[f.id]);
-    const cap = funcs.reduce((s,f) => s + capOf(f), 0), n = funcs.reduce((s,f) => s + members(f.id).length, 0);
-    return `<section class="area ${a.cls}">
-      <div class="area-h"><h2>${esc(a.title)}</h2><small>${esc(a.sub)}</small>${a.tag ? `<span class="tg">${esc(a.tag)}</span>` : ''}</div>
-      <div class="area-b${a.cols ? ' cols2' : ''}">
-        ${funcs.map(funcHTML).join('')}
-        ${a.tray ? `<div style="grid-column:1/-1">${trayHTML()}</div>` : ''}
-      </div></section>`;
-  }).join('');
+function cellHTML(a){
+  const funcs = a.funcs.map(f => FUNCS[f.id]);
+  let dots = '', total = 0;
+  funcs.forEach(f => { const cap = capOf(f), n = members(f.id).length; if (cap > 0) { total += cap;
+    dots += '<i></i>'.repeat(Math.min(n, cap)) + '<i class="e"></i>'.repeat(Math.max(cap - n, 0)) + '<i class="x"></i>'.repeat(Math.max(n - cap, 0)); } });
+  const nAll = funcs.reduce((s, f) => s + members(f.id).length, 0);
+  const occ = total ? dots : `<span class="pl num">${nAll} ${nAll === 1 ? 'pessoa' : 'pessoas'}</span>`;
+  return `<section class="cell ${a.cls}" style="--ac:${a.ac};--ac-soft:${a.soft};--ac-line:${a.line}">
+    <div class="cell-h"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[a.id]}</svg></div>
+      <div class="tt"><h3>${esc(a.title)}</h3><small>${esc(a.sub)}</small></div>
+      <div class="occ" title="Vagas ocupadas e em aberto">${a.tag ? `<span class="ribbon">${esc(a.tag)}</span>` : occ}</div></div>
+    <div class="cell-b${a.cols ? ' cols2' : ''}">
+      ${funcs.map(funcHTML).join('')}
+      ${a.tray ? `<div style="grid-column:1/-1">${trayHTML()}</div>` : ''}
+    </div></section>`;
+}
 
-  /* KPIs */
-  const placed = S.people.filter(p => !['pool','estf'].includes(S.loc[p.id]));
-  const placedAll = S.people.filter(p => S.loc[p.id] !== 'pool');
+function render(){
   let vagas = 0, exc = 0;
   Object.values(FUNCS).forEach(f => { const cap = capOf(f); if (cap > 0) { const n = members(f.id).length; if (n < cap) vagas += cap - n; if (n > cap) exc += n - cap; } });
   const tn = totals('norte'), ts = totals('sul'), tt = tn.capex + ts.capex || 1;
   const nEst = members('estf').length, nPool = members('pool').length;
-  $('kpis').innerHTML = `
-    <div class="kpi"><span>Pessoas</span><b class="num">${S.people.length}</b><small>${placed.length} na estrutura proposta</small></div>
-    <div class="kpi ${nEst ? 'warn' : 'good'}"><span>Em Estudo de Engenharia</span><b class="num">${nEst}</b><small>${nEst ? 'a realocar (subárea será extinta)' : 'subárea esvaziada'}</small></div>
-    <div class="kpi"><span>Sem alocação</span><b class="num">${nPool}</b><small>reserva</small></div>
-    <div class="kpi ${vagas ? 'warn' : 'good'}"><span>Vagas em aberto</span><b class="num">${vagas}</b><small>nas funções da estrutura</small></div>
-    <div class="kpi ${exc ? 'bad' : 'good'}"><span>Excesso de pessoas</span><b class="num">${exc}</b><small>acima da vaga prevista</small></div>
-    <div class="kpi wide"><span>Carteira CAPEX 2027 · Norte × Sul</span>
-      <div class="bal"><i class="n" style="width:${tn.capex/tt*100}%"></i><i class="s" style="width:${ts.capex/tt*100}%"></i></div>
-      <div class="bal-l num"><span>Norte <b>${usd(tn.capex)}</b> · ${tn.proj} proj.</span><span>Sul <b>${usd(ts.capex)}</b> · ${ts.proj} proj.</span></div></div>`;
+  const CN = AREAS[0].funcs[0].cell.ac, CS = AREAS[0].funcs[1].cell.ac;
+  const inside = AREAS.filter(a => a.id !== 'pool'), pool = AREAS.find(a => a.id === 'pool');
+  $('board').innerHTML = `
+    <div class="coord">
+      <div class="coord-h">
+        <div class="coord-id"><div class="coord-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS.coord}</svg></div>
+          <div><h2>Coordenação de Projetos</h2><small>Gerência de Projetos Topside · proposta de estrutura 2027</small></div></div>
+        <div class="stats num">
+          <div class="st"><span>Pessoas</span><b>${S.people.length}</b></div>
+          <div class="st ${nEst ? 'warn' : 'good'}" title="Equipe de Estudo de Engenharia ainda sem destino"><span>A realocar</span><b>${nEst}</b></div>
+          <div class="st ${vagas ? 'warn' : 'good'}"><span>Vagas abertas</span><b>${vagas}</b></div>
+          <div class="st ${exc ? 'bad' : 'good'}"><span>Excesso</span><b>${exc}</b></div>
+          <div class="st wide"><span>Carteira CAPEX 2027 · Norte × Sul</span>
+            <div class="bal"><i style="width:${tn.capex/tt*100}%;background:${CN}"></i><i style="width:${ts.capex/tt*100}%;background:${CS}"></i></div>
+            <div class="bal-l"><span><i class="dt" style="background:${CN}"></i>Norte <b>${usd(tn.capex)}</b> · ${tn.proj} proj.</span><span><i class="dt" style="background:${CS}"></i>Sul <b>${usd(ts.capex)}</b> · ${ts.proj} proj.</span></div></div>
+        </div>
+      </div>
+      <div class="coord-b">${inside.map(cellHTML).join('')}</div>
+    </div>
+    <div class="outside"><div class="outside-l">Fora da coordenação</div>${cellHTML(pool)}</div>`;
 
   $('bUndo').disabled = !hist.length;
-  const s = $('sel');
+  const sl = $('sel');
   if (pick) { const nm = pick.k === 'p' ? personOf(pick.id).name : ATTR.find(a => a.id === pick.id).name;
-    $('selT').textContent = pick.k === 'p' ? `Movendo ${nm} — clique na função de destino` : `Atribuindo "${nm}" — clique no cartão da pessoa (ou na bandeja para liberar)`; s.classList.add('on'); }
-  else s.classList.remove('on');
+    $('selT').textContent = pick.k === 'p' ? `Movendo ${nm} — clique na função de destino` : `Atribuindo "${nm}" — clique no cartão da pessoa (ou na bandeja para liberar)`; sl.classList.add('on'); }
+  else sl.classList.remove('on');
   $('foot').innerHTML = `As alterações ficam salvas neste navegador. Carga por pessoa: projetos na carteira (Órion + Sustentação/Incremento) do <b>Plano de Trabalho 2027 · Carteira CAPEX Topside</b>; os projetos de Nicole Risso constam com Leonardo Angelim, como no plano. No plano, Alice Silva consta como Alice dos Santos e Josimar Soares como Josimar Mello (mesmas pessoas).`;
 }
 
@@ -423,8 +501,9 @@ document.addEventListener('drop', e => {
 
 /* clique (alternativa ao arraste: celular/teclado) */
 document.addEventListener('click', e => {
-  const del = e.target.closest('[data-del]'), cap = e.target.closest('[data-cap]');
-  if (del) { const p = personOf(del.dataset.del); if (confirm(`Remover ${p.name} do quadro?`)) commit(() => { S.people = S.people.filter(x => x.id !== p.id); delete S.loc[p.id]; ATTR.forEach(a => { if (S.attr[a.id] === p.id) S.attr[a.id] = null; }); }); return; }
+  const del = e.target.closest('[data-del]'), cap = e.target.closest('[data-cap]'), ren = e.target.closest('[data-ren]');
+  if (ren) { rename(ren); return; }
+  if (del) { const p = personOf(del.dataset.del); ask({title:'Remover pessoa', text:`Remover ${p.name} do quadro? Dá para desfazer.`, ok:'Remover'}).then(r => { if (r) commit(() => { S.people = S.people.filter(x => x.id !== p.id); delete S.loc[p.id]; ATTR.forEach(a => { if (S.attr[a.id] === p.id) S.attr[a.id] = null; }); }); }); return; }
   if (cap) { const f = FUNCS[cap.dataset.cap], d = +cap.dataset.d, v = Math.max(0, capOf(f) + d); commit(() => { S.cap[f.id] = v; }); return; }
   const at = e.target.closest('.at'), pc = e.target.closest('.pc'), fz = e.target.closest('.fz'), tr = e.target.closest('.tray');
   if (at) { pick = (pick && pick.k === 'a' && pick.id === at.dataset.aid) ? null : {k:'a', id:at.dataset.aid}; render(); return; }
@@ -441,22 +520,22 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && (e.target.matches && e.target.matches('.pc,.at'))) { e.preventDefault(); e.target.click(); }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
 });
-document.addEventListener('dblclick', e => {
-  const r = e.target.closest('[data-ren]'); if (!r) return;
-  const p = personOf(r.dataset.ren), v = prompt('Nome da pessoa:', p.name);
-  if (v && v.trim() && v.trim() !== p.name) commit(() => { p.name = v.trim(); });
-});
+function rename(r){
+  const p = personOf(r.dataset.ren);
+  ask({title:'Renomear', text:'Nome da pessoa:', input:true, value:p.name}).then(v => { if (v && v.trim() && v.trim() !== p.name) commit(() => { p.name = v.trim(); }); });
+}
 
 function undo(){ if (!hist.length) return; S = JSON.parse(hist.pop()); save(); pick = null; render(); toast('Alteração desfeita'); }
 $('bUndo').onclick = undo;
 $('selX').onclick = clearPick;
 $('bAdd').onclick = () => {
-  const v = prompt('Nome da nova pessoa (entra em "Sem alocação"):'); if (!v || !v.trim()) return;
-  commit(() => { const id = 'n' + Date.now().toString(36); S.people.push({id, name:v.trim(), carga:null, tags:[]}); S.loc[id] = 'pool'; });
-  toast('Adicionada em Sem alocação');
+  ask({title:'Adicionar pessoa', text:'Nome da nova pessoa (entra em "Sem alocação"):', input:true, ok:'Adicionar'}).then(v => {
+    if (!v || !v.trim()) return;
+    commit(() => { const id = 'n' + Date.now().toString(36); S.people.push({id, name:v.trim(), carga:null, tags:[]}); S.loc[id] = 'pool'; });
+    toast('Adicionada em Sem alocação');
+  });
 };
-$('bReset').onclick = () => { if (confirm('Voltar à proposta inicial? As movimentações atuais serão descartadas (dá para desfazer).')) commit(() => { S = initial(); }); };
-$('bPrint').onclick = () => window.print();
+$('bReset').onclick = () => ask({title:'Restaurar proposta inicial', text:'As movimentações atuais serão descartadas (dá para desfazer).', ok:'Restaurar'}).then(r => { if (r) commit(() => { S = initial(); }); });
 $('bCopy').onclick = () => {
   const L = ['COORDENAÇÃO DE PROJETOS · ESTRUTURA PROPOSTA', ''];
   AREAS.forEach(a => {
@@ -469,7 +548,7 @@ $('bCopy').onclick = () => {
     L.push('');
   });
   const txt = L.join('\n');
-  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Estrutura copiada'), () => { prompt('Copie o texto abaixo:', txt); });
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Estrutura copiada'), () => ask({title:'Copie a estrutura', text:'Selecione o texto abaixo e copie (Ctrl+C).', input:'area', value:txt, ok:'Fechar', noCancel:true}));
 };
 
 render();
