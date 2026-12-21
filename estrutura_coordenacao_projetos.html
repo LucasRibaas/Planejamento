@@ -168,6 +168,27 @@ main{padding:18px var(--gutter) 10px}
 .resp b{display:block;font-weight:500;font-size:12.5px;color:var(--navy)}
 .resp b.vz{color:var(--warn)}
 
+[hidden]{display:none!important}
+.q{height:34px;border:1px solid var(--line-2);border-radius:8px;padding:0 12px;font:inherit;font-size:12.5px;min-width:230px;background:#fff}
+.pools{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:14px;align-items:start}
+.cell.src{--ac:#4A5A70;--ac-soft:#EDF1F6;--ac-line:#C4CFDC;box-shadow:0 2px 6px rgb(10 34 64/.06)}
+.cell.src .cell-h{padding:10px 12px}
+.cell.src .cell-h h3{font-size:14px}
+.cell.src .cell-h{flex-wrap:wrap}
+.cell.src .cell-h .tt{flex:1;min-width:120px}
+.cell.src .occ{flex-basis:100%;max-width:none;margin-left:0;justify-content:flex-start}
+.cell.src .cell-ic{width:34px;height:34px;border-radius:10px}
+.cell.src .fz{border:0;background:transparent;min-height:0}
+.cell.src .fz-h{display:none}
+.cell.src .cell-b{padding:8px}
+.cell.src .fz-b{max-height:480px;overflow:auto;padding:2px}
+.pc.mini{padding:6px 8px;gap:8px;border-left-width:4px;border-radius:10px}
+.pc.mini .av{width:28px;height:28px;font-size:10.5px;box-shadow:0 0 0 2px var(--ac-soft)}
+.pc.mini .pc-n{font-size:12.5px;padding-right:22px}
+.pc.mini .pc-k{margin-top:1px;font-size:11px}
+.tag.t{background:#FDE7D3;color:#B35A00}
+.tag.from{background:#E7ECF2;color:#4A5A70}
+.pc-k.role{color:var(--muted)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--muted);font-weight:300;margin:16px 0 4px}
 .legend b{font-weight:600;color:var(--ink-2)}
 footer{padding:6px var(--gutter) 40px;color:var(--muted);font-size:12px;font-weight:300;line-height:1.6}
@@ -204,6 +225,7 @@ footer{padding:6px var(--gutter) 40px;color:var(--muted);font-size:12px;font-wei
   <button class="btn" id="bAdd" type="button">+ Adicionar pessoa</button>
   <button class="btn" id="bCopy" type="button">Copiar estrutura (texto)</button>
   <button class="btn" id="bReset" type="button">Restaurar proposta inicial</button>
+  <input class="q" id="q" type="search" placeholder="Filtrar o pool por nome, função ou área…" aria-label="Filtrar pool">
   <span class="sel" id="sel"><span id="selT"></span><button type="button" id="selX" aria-label="Cancelar seleção">×</button></span>
   <span class="hint">Arraste o cartão · ou clique no cartão e depois na função de destino · ✎ no cartão renomeia</span>
 </div></div>
@@ -212,7 +234,7 @@ footer{padding:6px var(--gutter) 40px;color:var(--muted);font-size:12px;font-wei
   <div id="board"></div>
   <div class="legend">
     <span><b>DES</b> = Desenvolvimento · <b>OP</b> = Operação (conforme o quadro)</span>
-    <span><b>UMS</b> = alocada na UMS</span><span>A cor do cartão acompanha a célula onde a pessoa está</span>
+    <span><b>UMS</b> = alocada na UMS</span><span>A cor do cartão acompanha a célula onde a pessoa está</span><span><b>T</b> = terceiro / consultor</span>
     <span><b>CN / CS</b> = Construção Norte / Sul (conforme o quadro)</span>
     <span>Carteira = projetos da carteira CAPEX 2027 do plano de trabalho; acompanha a pessoa quando ela muda de cluster</span>
   </div>
@@ -299,9 +321,43 @@ const P0 = [
   {id:'vini',    name:'Vinicius Mihaillof',tags:[], at:'pl2'}
 ];
 
-const KEY = 'prio-coord-proj-v2';
+/* ---- Pool de pessoas das outras áreas (coluna "AGORA" dos slides de Manutenção e Confiabilidade) ---- */
+const SRC = {
+  o_pcm:  {short:'PCM',            title:'PCM (ex-Manutenção)',                 sub:'Gerência de Manutenção'},
+  o_rr:   {short:'R&R',            title:'Reparo e Retorno (ex-Manutenção)',    sub:'Gerência de Manutenção'},
+  o_sup:  {short:'Suporte Técnico',title:'Suporte Técnico',                     sub:'Gerência de Manutenção'},
+  o_con:  {short:'Construção Man.',title:'Construção (Manutenção)',             sub:'Gerência de Manutenção'},
+  o_conf: {short:'Confiab. Estáticos', title:'Confiabilidade Estáticos (ex-Integridade)', sub:'Gerência de Confiabilidade'}
+};
+const POOL_RAW = {
+  o_pcm:[['Samya Estevam','Eng. de Manutenção · Peregrino'],['Matheus Abdu','Eng. de Manutenção · Frade'],['Ygor Demuner','Eng. de Manutenção · WHP A/B/C'],
+    ['Iancauê Carvalho','Eng. de Manutenção · Cluster'],['Leonardo Paiva','Eng. de Manutenção · Forte'],['Juan Carlos','Eng. de Manutenção · Forte'],
+    ['Paulo Sá','Eng. Manutenção (Frota) · coord. interino'],['Franklin Nonato','Eng. Manutenção (Frota)'],
+    ['Carolina Soares','Eng. Planej. Integrado'],['Dyanna Lanna','Analista Planej. Integrado'],['Nicole Rohor','Assistente Planej. Integrado'],
+    ['Leonardo Simplício','Eng. Planej. Integrado'],['Rodrigo Farias','Analista Planej. Integrado']],
+  o_rr:[['Luciano Câmara','R&R · Estáticos'],['Phellipy Silva','R&R · Estáticos'],['Victor Kaique','R&R · Elétrica'],
+    ['Thiago Cordeiro','R&R · HVAC/Utilidades'],['Gabriel Spitz','R&R · Rotativos'],['Anilton Viana','Eng. de Preservação']],
+  o_sup:[['Guilherme Menezes','Turbomáquinas · Controle'],['Rodrigo Monteiro','Turbomáquinas · Mecânica'],['Gabriel de Paula','Turbo / Automação T&T'],
+    ['Bruno Couto','Elétrica · Cluster Norte'],['Lorena Ferraz','Elétrica · Cluster Sul'],['Allan Lima','Elétrica · Especialista'],
+    ['Ycaro Jesus','Automação · Cluster Sul'],['Mauro Hartt','Instrumentação · Cluster Norte'],['Luis Castro','HVAC e Utilidades'],
+    ['João A. Alves','Rotativos · Cluster Norte'],['Maickel Brockveld','Rotativos · Cluster Sul']],
+  o_con:[['Ana Karolina','Eng. Instalações · Cluster'],['Sergio Ribeiro','Eng. Instalações · Frade'],['Caio Monteiro','Eng. Instalações · Forte'],
+    ['Abraão Constant','Eng. Instalações · Peregrino'],['Alberto Menezes','Eng. Instalações · WHP A/B/C'],['Hugo Casantino','Eng. Construção · Bravo/Polvo'],
+    ['Tiago Teixeira','Suporte técnico · Tubulações','T'],['Lurian Lima','Suporte técnico · Estruturas','T'],
+    ['Guilherme Leite','Suporte técnico · Válvulas','T'],['Pedro Barros','Suporte técnico · Válvulas','T']],
+  o_conf:[['José Pacheco','Integridade · Peregrino'],['Tarcísio Damasceno','Integridade · Frade'],['Mauro Arrabal','Integridade · Albacora Leste'],
+    ['Bruno Franco','Integridade · Peregrino/WHP'],['Marcus Paiva','Integridade · Cluster'],
+    ['Luiz Farina','Eng. de Estruturas'],['Luiz Cardoso','Eng. de Estruturas'],
+    ['Fernando Stelin Kume','Eng. Naval · Albacora Leste'],['João Tadeu Vidal','Eng. Naval'],['Bruno Correa','Eng. Naval · Peregrino'],['Maria Eduarda Aquino','Assistente Naval'],
+    ['Lívia Martins','Planejamento e Apoio','T'],['Nathalia Amaral','Estagiária'],['Demetrio Santos','Apoio · Pintura','T']]
+};
+Object.entries(POOL_RAW).forEach(([src, list]) => list.forEach(([name, role, t], i) => P0.push({id:src + '_' + i, name, role, tags:t ? ['T'] : [], at:src, src})));
+Object.entries(SRC).forEach(([fid, d]) => AREAS.push({id:'x_' + fid, src:true, cls:'src', icon:'pool', ac:'#4A5A70', soft:'#EDF1F6', line:'#C4CFDC', title:d.title, sub:d.sub, funcs:[{id:fid, name:'Disponíveis', cap:0}]}));
+AREAS.filter(a => a.src).forEach(a => a.funcs.forEach(f => FUNCS[f.id] = Object.assign({area:a.id, origin:true}, f)));
+
+const KEY = 'prio-coord-proj-v3';
 const initial = () => ({
-  people: P0.map(p => ({id:p.id, name:p.name, carga:p.carga || null, tags:p.tags.slice()})),
+  people: P0.map(p => ({id:p.id, name:p.name, carga:p.carga || null, tags:p.tags.slice(), src:p.src || null, role:p.role || ''})),
   loc: Object.fromEntries(P0.map(p => [p.id, p.at])),
   attr: {capex:'lidiane', port:'lidiane', plano:'lidiane'},   /* conforme o quadro: Gestão CAPEX / Portfólio / Plano de Trabalho ficam com a Lidiane */
   cap: {}
@@ -354,14 +410,16 @@ function totals(fid){
 function cardHTML(p, fid){
   const c = carga(p);
   const ats = ATTR.filter(a => S.attr[a.id] === p.id);
-  const tagCls = t => t === 'UMS' ? 'ums' : (t === 'CN' || t === 'CS') ? 'loc' : '';
+  const tagCls = t => t === 'UMS' ? 'ums' : t === 'T' ? 't' : (t === 'CN' || t === 'CS') ? 'loc' : '';
   const isSel = pick && pick.k === 'p' && pick.id === p.id;
+  const mini = !!FUNCS[fid].origin;
   const tgt = pick && pick.k === 'a';
-  return `<div class="pc${isSel?' sel':''}${tgt?' target':''}" draggable="true" data-pid="${p.id}" tabindex="0" title="${c ? 'Ativos: ' + esc(c.ativos.join(', ')) : esc(p.name)}">
+  return `<div class="pc${mini?' mini':''}${isSel?' sel':''}${tgt?' target':''}" draggable="true" data-pid="${p.id}" data-s="${esc((p.name + ' ' + (p.role || '') + ' ' + (p.src ? SRC[p.src].short + ' ' + SRC[p.src].title : '')).toLowerCase())}" tabindex="0" title="${c ? 'Ativos: ' + esc(c.ativos.join(', ')) : esc(p.name + (p.role ? ' · ' + p.role : ''))}">
     <div class="av">${esc(ini(p.name))}</div>
     <div class="pc-b">
       <div class="pc-n">${esc(p.name)}</div>
-      ${p.tags.length ? `<div class="tags">${p.tags.map(t => `<span class="tag ${tagCls(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
+      ${p.role ? `<div class="pc-k role">${esc(p.role)}</div>` : ''}
+      ${(p.tags.length || (p.src && !mini)) ? `<div class="tags">${p.tags.map(t => `<span class="tag ${tagCls(t)}"${t === 'T' ? ' title="Terceiro / consultor"' : ''}>${esc(t)}</span>`).join('')}${p.src && !mini ? `<span class="tag from" title="Veio de outra área">de ${esc(SRC[p.src].short)}</span>` : ''}</div>` : ''}
       ${c ? `<div class="pc-k num"><b>${c.proj}</b> projetos · <b>${usd(c.capex)}</b></div>` : ''}
       ${ats.length ? `<div class="ats">${ats.map(a => atHTML(a)).join('')}</div>` : ''}
     </div>
@@ -412,9 +470,10 @@ function cellHTML(a){
   funcs.forEach(f => { const cap = capOf(f), n = members(f.id).length; if (cap > 0) { total += cap;
     dots += '<i></i>'.repeat(Math.min(n, cap)) + '<i class="e"></i>'.repeat(Math.max(cap - n, 0)) + '<i class="x"></i>'.repeat(Math.max(n - cap, 0)); } });
   const nAll = funcs.reduce((s, f) => s + members(f.id).length, 0);
-  const occ = total ? dots : `<span class="pl num">${nAll} ${nAll === 1 ? 'pessoa' : 'pessoas'}</span>`;
+  const ced = a.src ? S.people.filter(p => p.src === a.funcs[0].id && S.loc[p.id] !== p.src).length : 0;
+  const occ = total ? dots : a.src ? `<span class="pl num">${nAll} disponíveis${ced ? ` · ${ced} cedidos` : ''}</span>` : `<span class="pl num">${nAll} ${nAll === 1 ? 'pessoa' : 'pessoas'}</span>`;
   return `<section class="cell ${a.cls}" style="--ac:${a.ac};--ac-soft:${a.soft};--ac-line:${a.line}">
-    <div class="cell-h"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[a.id]}</svg></div>
+    <div class="cell-h"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[a.icon || a.id]}</svg></div>
       <div class="tt"><h3>${esc(a.title)}</h3><small>${esc(a.sub)}</small></div>
       <div class="occ" title="Vagas ocupadas e em aberto">${a.tag ? `<span class="ribbon">${esc(a.tag)}</span>` : occ}</div></div>
     <div class="cell-b${a.cols ? ' cols2' : ''}">
@@ -423,13 +482,20 @@ function cellHTML(a){
     </div></section>`;
 }
 
+function applyFilter(){
+  const q = ($('q').value || '').trim().toLowerCase();
+  document.querySelectorAll('.cell.src .pc').forEach(e => { e.hidden = !!q && !e.dataset.s.includes(q); });
+}
+$('q').addEventListener('input', applyFilter);
+
 function render(){
   let vagas = 0, exc = 0;
   Object.values(FUNCS).forEach(f => { const cap = capOf(f); if (cap > 0) { const n = members(f.id).length; if (n < cap) vagas += cap - n; if (n > cap) exc += n - cap; } });
   const tn = totals('norte'), ts = totals('sul'), tt = tn.capex + ts.capex || 1;
   const nEst = members('estf').length, nPool = members('pool').length;
   const CN = AREAS[0].funcs[0].cell.ac, CS = AREAS[0].funcs[1].cell.ac;
-  const inside = AREAS.filter(a => a.id !== 'pool'), pool = AREAS.find(a => a.id === 'pool');
+  const inside = AREAS.filter(a => a.id !== 'pool' && !a.src), pool = AREAS.find(a => a.id === 'pool'), srcAreas = AREAS.filter(a => a.src);
+  const nVindos = S.people.filter(p => p.src && !FUNCS[S.loc[p.id]].origin).length;
   $('board').innerHTML = `
     <div class="coord">
       <div class="coord-h">
@@ -440,6 +506,7 @@ function render(){
           <div class="st ${nEst ? 'warn' : 'good'}" title="Equipe de Estudo de Engenharia ainda sem destino"><span>A realocar</span><b>${nEst}</b></div>
           <div class="st ${vagas ? 'warn' : 'good'}"><span>Vagas abertas</span><b>${vagas}</b></div>
           <div class="st ${exc ? 'bad' : 'good'}"><span>Excesso</span><b>${exc}</b></div>
+          <div class="st" title="Pessoas do pool de outras áreas já alocadas na estrutura"><span>De outras áreas</span><b>${nVindos}</b></div>
           <div class="st wide"><span>Carteira CAPEX 2027 · Norte × Sul</span>
             <div class="bal"><i style="width:${tn.capex/tt*100}%;background:${CN}"></i><i style="width:${ts.capex/tt*100}%;background:${CS}"></i></div>
             <div class="bal-l"><span><i class="dt" style="background:${CN}"></i>Norte <b>${usd(tn.capex)}</b> · ${tn.proj} proj.</span><span><i class="dt" style="background:${CS}"></i>Sul <b>${usd(ts.capex)}</b> · ${ts.proj} proj.</span></div></div>
@@ -447,7 +514,9 @@ function render(){
       </div>
       <div class="coord-b">${inside.map(cellHTML).join('')}</div>
     </div>
-    <div class="outside"><div class="outside-l">Fora da coordenação</div>${cellHTML(pool)}</div>`;
+    <div class="outside"><div class="outside-l">Fora da coordenação</div>${cellHTML(pool)}</div>
+    <div class="outside"><div class="outside-l">Pool de pessoas das outras áreas (Manutenção e Confiabilidade) · arraste para uma função acima para avaliar · volta só para a área de origem</div><div class="pools">${srcAreas.map(cellHTML).join('')}</div></div>`;
+  applyFilter();
 
   $('bUndo').disabled = !hist.length;
   const sl = $('sel');
@@ -458,8 +527,15 @@ function render(){
 }
 
 /* ============================================================ ações */
+function canDrop(pid, fid){
+  const p = personOf(pid), f = FUNCS[fid];
+  if (!p || !f) return false;
+  if (p.src) return f.origin ? fid === p.src : fid !== 'pool';
+  return !f.origin;
+}
 function movePerson(pid, fid){
   if (S.loc[pid] === fid) return;
+  if (!canDrop(pid, fid)) { const p = personOf(pid); toast(p.src ? `${p.name} só pode voltar para ${SRC[p.src].title}` : 'Esta área é só pool de origem — o destino é a estrutura acima'); return; }
   commit(() => { S.loc[pid] = fid; });
   toast(`${personOf(pid).name} → ${FUNCS[fid].name}${FUNCS[fid].area === 'clu' || FUNCS[fid].area === 'con' ? '' : ' · ' + AREAS.find(a => a.id === FUNCS[fid].area).title}`);
 }
@@ -482,7 +558,7 @@ document.addEventListener('dragend', () => { drag = null; document.querySelector
 document.addEventListener('dragover', e => {
   if (!drag) return;
   let z = null;
-  if (drag.k === 'p') z = e.target.closest('.fz');
+  if (drag.k === 'p') { z = e.target.closest('.fz'); if (z && !canDrop(drag.id, z.dataset.fid)) z = null; }
   else z = e.target.closest('.pc') || e.target.closest('.tray');
   document.querySelectorAll('.over').forEach(x => { if (x !== z) x.classList.remove('over'); });
   if (z) { e.preventDefault(); z.classList.add('over'); }
@@ -539,6 +615,7 @@ $('bReset').onclick = () => ask({title:'Restaurar proposta inicial', text:'As mo
 $('bCopy').onclick = () => {
   const L = ['COORDENAÇÃO DE PROJETOS · ESTRUTURA PROPOSTA', ''];
   AREAS.forEach(a => {
+    if (a.src) return;
     L.push(a.title.toUpperCase() + (a.tag ? ` (${a.tag.toLowerCase()})` : ''));
     a.funcs.forEach(f => { const F = FUNCS[f.id], m = members(f.id), cap = capOf(F), t = a.id === 'clu' ? totals(f.id) : null;
       L.push(`  ${F.name}${F.sub ? ' (' + F.sub + ')' : ''}${cap ? ` [${m.length}/${cap}]` : ''}${t ? ` — ${t.proj} projetos · ${usd(t.capex)}` : ''}`);
@@ -547,6 +624,8 @@ $('bCopy').onclick = () => {
     if (a.tray) { L.push('  Atribuições de gestão'); ATTR.forEach(x => { const p = S.attr[x.id] && personOf(S.attr[x.id]); L.push(`    - ${x.name}: ${p ? p.name : 'sem responsável'}`); }); }
     L.push('');
   });
+  const vindos = S.people.filter(p => p.src && !FUNCS[S.loc[p.id]].origin);
+  if (vindos.length) { L.push('VINDOS DE OUTRAS ÁREAS (pool)'); vindos.forEach(p => L.push(`  - ${p.name} (${SRC[p.src].title}${p.tags.includes('T') ? ', terceiro' : ''}) → ${FUNCS[S.loc[p.id]].name}`)); L.push(''); }
   const txt = L.join('\n');
   (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Estrutura copiada'), () => ask({title:'Copie a estrutura', text:'Selecione o texto abaixo e copie (Ctrl+C).', input:'area', value:txt, ok:'Fechar', noCancel:true}));
 };
