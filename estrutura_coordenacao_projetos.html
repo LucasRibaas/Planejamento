@@ -320,17 +320,17 @@ const AREAS = [
     {id:'pei', name:'Projetista E&I', cap:1},
     {id:'pte', name:'Projetista Tubulação e Estrutura', cap:1}
   ]},
-  {id:'con', cls:'s4', ac:'#C26A12', soft:'#FCEEDD', line:'#F0C998', title:'Construção', sub:'2 Eng. de Construção', funcs:[
+  {id:'con', cls:'s4', ac:'#C26A12', soft:'#FCEEDD', line:'#F0C998', title:'Construção', sub:'2 Eng. de Construção · nova na estrutura', funcs:[
     {id:'cn', name:'Eng. de Construção · Norte', sub:'CN', cap:1},
     {id:'cs', name:'Eng. de Construção · Sul',   sub:'CS', cap:1}
   ]},
-  {id:'pla', cls:'s4', ac:'#12805C', soft:'#E1F4EB', line:'#A9DBC4', title:'Planejamento de Projetos', sub:'Nova área · 4 Eng. de Planejamento', funcs:[
+  {id:'pla', cls:'s4', ac:'#12805C', soft:'#E1F4EB', line:'#A9DBC4', title:'Planejamento de Projetos', sub:'4 Eng. de Planejamento de Projetos', funcs:[
     {id:'pl1', name:'Eng. de Planejamento de Projetos', cap:1},
     {id:'pl2', name:'Eng. de Planejamento de Projetos', cap:1},
     {id:'pl3', name:'Eng. de Planejamento de Projetos', cap:1},
     {id:'pl4', name:'Eng. de Planejamento de Projetos', cap:1}
   ]},
-  {id:'sup', cls:'s4', ac:'#B5476B', soft:'#F8E6EE', line:'#E6B7CA', title:'Suporte / Materiais / Compras', sub:'Área incluída na proposta', funcs:[
+  {id:'sup', cls:'s4', ac:'#B5476B', soft:'#F8E6EE', line:'#E6B7CA', title:'Suporte / Materiais / Compras', sub:'Analista de Projetos e de Materiais', funcs:[
     {id:'sup1', name:'Analista de Projetos', cap:1},
     {id:'sup2', name:'Analista de Materiais', cap:1}
   ]},
@@ -367,7 +367,7 @@ const P0 = [
   {id:'davi',    name:'Davi Soares',    tags:[], at:'pl1'},
   {id:'vini',    name:'Vinicius Mihaillof',tags:[], at:'pl2'},
   {id:'marcos',  name:'Marcos Paulo',     tags:[], at:'pl3'},
-  {id:'marcelly',name:'Marcelly Antunes', tags:[], at:'pl4'},
+  {id:'marcelly',name:'Marcelly Antunes', role:'Campanha UMS · Forte (temporário)', tags:['UMS'], at:'pl4'},
   {id:'augusto', name:'Augusto Ferraz',   role:'Analista de Projetos', tags:['T'], at:'sup1'},
   {id:'ed',      name:'Ed Wilson',        role:'Analista de Materiais', tags:['T'], at:'sup2'}
 ];
@@ -421,7 +421,7 @@ const HOT = window.claude && window.claude.hot;
 if (HOT && HOT.data && HOT.data.S && HOT.data.S.people) S = fix(HOT.data.S);
 let hist = [];
 function fix(v){
-  v.people.forEach(p => { const b = P0.find(x => x.id === p.id); if (b) p.carga = b.carga || null; if (p.id === 'davi' && p.name === 'Davi Ferreira') p.name = 'Davi Soares'; });
+  v.people.forEach(p => { const b = P0.find(x => x.id === p.id); if (b) { p.carga = b.carga || null; if (b.role !== undefined) p.role = b.role; p.tags = b.tags.slice(); } if (p.id === 'davi' && p.name === 'Davi Ferreira') p.name = 'Davi Soares'; });
   P0.forEach(b => { if (!v.people.some(p => p.id === b.id)) { v.people.push({id:b.id, name:b.name, carga:b.carga || null, tags:b.tags.slice(), src:b.src || null, role:b.role || ''}); v.loc[b.id] = b.at; } });
   return v;
 }
@@ -456,16 +456,17 @@ function ask(o){
   });
 }
 
-/* ---- Quadro atual de Projetos (slide "AGORA") ---- [nome, função, id na página, T = terceiro] */
+/* ---- Estrutura anterior de Projetos (quadro "Agora" + correções) ---- [nome, função, id na página, T = terceiro, out = desligada] */
 const ANTES = [
-  {label:'Gerenciamento de Projetos', ppl:[['Alice dos Santos','Eng. de Projetos','alice'],['Mariana Souza','Eng. de Projetos','mariana'],['Lenon Reis','Eng. de Projetos','lenon'],
-    ['Ed Wilson','Analista de Materiais','ed','T'],['Lidiane Fernandes','Eng. de Projetos','lidiane'],['Josimar Mello','Eng. de Projetos','josimar'],
-    ['Leonardo Angelim','Eng. de Projetos','angelim'],['TBD','Eng. de Projetos',null]]},
-  {label:'Estudos de Engenharia', ppl:[['Rafael Marinho','Eng. de Projeto','rafael','T'],['TBD','Eng. de Projeto',null,'T'],['Everton Francioni','Eng. de Projeto','everton','T']]},
-  {label:'Suporte / Materiais / Compras', ppl:[['Augusto Ferraz','Analista de Projetos','augusto','T']]},
-  {label:'Execução de Projetos (Construção)', ppl:[['Alberto Braz','Eng. de Construção · ABL','alberto']]},
-  {label:'Planejamento de Projetos e Grandes Intervenções', ppl:[['Marcelly Antunes','Eng. Planej. de Projetos','marcelly'],['Davi Soares','Eng. Planej. de Projetos','davi'],['Marcos Paulo','Eng. Planej. Integrado','marcos']]}
+  {k:'ger', label:'Gerenciamento de Projetos', ppl:[['Mariana Souza','Eng. de Projetos','mariana'],['Alice dos Santos','Eng. de Projetos','alice'],['Lenon Reis','Eng. de Projetos','lenon'],
+    ['Lidiane Fernandes','Eng. de Projetos','lidiane'],['Josimar Mello','Eng. de Projetos','josimar'],['Leonardo Angelim','Eng. de Projetos','angelim'],
+    ['Nicole Risso','Eng. de Projetos (desligada)',null,'','out']]},
+  {k:'est', label:'Estudos de Engenharia', ppl:[['Rafael Marinho','Eng. de Projeto','rafael','T'],['TBD','Eng. de Projeto',null,'T'],['Everton Francioni','Eng. de Projeto','everton','T'],['Luis Villela','Eng. de Projeto (a vaga deixa de existir)','villela','','out']]},
+  {k:'sup', label:'Suporte / Materiais / Compras', ppl:[['Augusto Ferraz','Analista de Projetos','augusto','T'],['Ed Wilson','Analista de Materiais','ed','T']]},
+  {k:'pla', label:'Planejamento de Projetos', ppl:[['Marcos Paulo','Eng. Planej. Integrado','marcos'],['Marcelly Antunes','Eng. Planej. de Projetos · campanha UMS Forte (temporário)','marcelly'],
+    ['Davi Soares','Eng. Planej. de Projetos','davi'],['Vinicius Mihaillof','Eng. Planej. de Projetos','vini']]}
 ];
+const antesN = k => (ANTES.find(g => g.k === k) || {ppl:[]}).ppl.length;
 const ANTES_N = ANTES.reduce((s, g) => s + g.ppl.length, 0);
 let baOpen = false;
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ba-who')) baOpen = e.target.open; }, true);
@@ -476,12 +477,12 @@ function baHTML(){
   const vagasOf = id => AREAS.find(a => a.id === id).funcs.reduce((s, f) => s + Math.max(capOf(FUNCS[f.id]) - members(f.id).length, 0), 0);
   const colorOf = id => (AREAS.find(a => a.id === id) || {}).ac || '#8A97A8';
   const rows = [
-    {l:'Gerenciamento de Projetos', n:'→ Execução de Projetos · Clusters', a:8, area:'clu'},
+    {l:'Gerenciamento de Projetos', n:'→ Clusters · antes inclui a Nicole (desligada); a vaga dela não entra no novo', a:antesN('ger'), area:'clu'},
     {l:'Engenharia de Projetos', n:'área nova', a:0, area:'eng'},
-    {l:'Construção', n:'antes: Execução de Projetos (Construção)', a:1, area:'con'},
-    {l:'Planejamento de Projetos', n:'antes: Planej. de Projetos e Grandes Intervenções', a:3, area:'pla'},
-    {l:'Estudos de Engenharia', n:'subárea deixa de existir', a:3, area:'est', ext:true},
-    {l:'Suporte / Materiais / Compras', n:'antes: Ed Wilson estava em Gerenciamento de Projetos', a:1, area:'sup'}
+    {l:'Construção', n:'não havia eng. de construção na estrutura anterior', a:0, area:'con'},
+    {l:'Planejamento de Projetos', n:'4 eng. de planejamento (Marcelly em campanha UMS no Forte)', a:antesN('pla'), area:'pla'},
+    {l:'Estudos de Engenharia', n:'subárea deixa de existir · a vaga do Luis Villela também', a:antesN('est'), area:'est', ext:true},
+    {l:'Suporte / Materiais / Compras', n:'mantida na proposta', a:antesN('sup'), area:'sup'}
   ];
   const nNov = S.people.filter(p => FUNCS[S.loc[p.id]] && NOVAS.includes(FUNCS[S.loc[p.id]].area)).length;
   const vTot = NOVAS.reduce((s, id) => s + vagasOf(id), 0);
@@ -499,18 +500,19 @@ function baHTML(){
   const delta = nNov - ANTES_N;
   /* quem é quem */
   let semLugar = 0;
-  const who = ANTES.map(g => `<div><h5>${esc(g.label)} · ${g.ppl.length}</h5>${g.ppl.map(([nm, fn, pid, t]) => {
+  const who = ANTES.map(g => `<div><h5>${esc(g.label)} · ${g.ppl.length}</h5>${g.ppl.map(([nm, fn, pid, t, out]) => {
+    if (out && !(pid && S.loc[pid] && FUNCS[S.loc[pid]] && NOVAS.includes(FUNCS[S.loc[pid]].area))) return `<div class="p"><b>${esc(nm)}</b> <span>· ${esc(fn)}</span><em style="color:var(--muted)">${pid ? 'vaga deixa de existir · hoje ainda no quadro, em Estudo' : 'vaga perdida · não entra no novo'}</em></div>`;
     let dest = 'sem lugar na proposta', ok = false;
     if (pid && S.loc[pid]) { const f = FUNCS[S.loc[pid]]; if (f && NOVAS.includes(f.area)) { dest = '→ ' + f.name; ok = true; } else if (f && f.id === 'estf') dest = '→ ainda em Estudo de Engenharia (a extinguir)'; else dest = '→ Sem alocação'; }
     if (!ok) semLugar++;
     return `<div class="p"><b>${esc(nm)}</b>${t ? ' <span class="tag t">T</span>' : ''} <span>· ${esc(fn)}</span><em class="${ok ? '' : 'no'}">${esc(dest)}</em></div>`;
   }).join('')}</div>`).join('');
   return `<section class="ba">
-    <div class="ba-h"><h3>Antes × Depois · número de pessoas</h3><small>Antes = quadro atual de Projetos (slide “Agora”) · Depois = proposta, atualiza ao arrastar</small>
+    <div class="ba-h"><h3>Antes × Depois · número de pessoas</h3><small>Antes = estrutura anterior de Projetos · Depois = proposta, atualiza ao arrastar</small>
       <div class="ba-tot"><div><span class="l">Antes</span><span class="n num">${ANTES_N}</span></div><span class="ar">→</span><div><span class="l">Depois</span><span class="n num">${nNov}</span></div>
         <span class="d num" style="background:${delta < 0 ? 'var(--warn-bg)' : delta > 0 ? 'var(--good-bg)' : 'var(--c2-100)'};color:${delta < 0 ? 'var(--warn)' : delta > 0 ? 'var(--good)' : 'var(--c2)'}">${delta > 0 ? '+' + delta : delta < 0 ? '−' + Math.abs(delta) : '0'}${vTot ? ` · +${vTot} ${vTot === 1 ? 'vaga' : 'vagas'}` : ''}</span></div></div>
     <div class="ba-g"><div class="ba-c h1">Área</div><div class="ba-c h2">Antes</div><div class="ba-c h3">Depois</div><div class="ba-c">Δ</div>${body}</div>
-    <details class="ba-who"${baOpen ? ' open' : ''}><summary>Quem é quem no quadro atual (${ANTES_N}) · <b>${semLugar}</b> ainda fora das novas caixas</summary><div class="ba-wg">${who}</div></details>
+    <details class="ba-who"${baOpen ? ' open' : ''}><summary>Quem é quem na estrutura anterior (${ANTES_N}) · <b>${semLugar}</b> ainda fora das novas caixas</summary><div class="ba-wg">${who}</div></details>
   </section>`;
 }
 
