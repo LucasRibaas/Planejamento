@@ -322,10 +322,11 @@ const AREAS = [
     {id:'cn', name:'Eng. de Construção · Norte', sub:'CN', cap:1},
     {id:'cs', name:'Eng. de Construção · Sul',   sub:'CS', cap:1}
   ]},
-  {id:'pla', cls:'s4', ac:'#12805C', soft:'#E1F4EB', line:'#A9DBC4', title:'Planejamento de Projetos', sub:'Nova área · 3 Eng. de Planejamento', funcs:[
+  {id:'pla', cls:'s4', ac:'#12805C', soft:'#E1F4EB', line:'#A9DBC4', title:'Planejamento de Projetos', sub:'Nova área · 4 Eng. de Planejamento', funcs:[
     {id:'pl1', name:'Eng. de Planejamento de Projetos', cap:1},
     {id:'pl2', name:'Eng. de Planejamento de Projetos', cap:1},
-    {id:'pl3', name:'Eng. de Planejamento de Projetos', cap:1}
+    {id:'pl3', name:'Eng. de Planejamento de Projetos', cap:1},
+    {id:'pl4', name:'Eng. de Planejamento de Projetos', cap:1}
   ]},
   {id:'est', cls:'s4 old', ac:'#6B7A90', soft:'#EEF1F5', line:'#CFD8E3', title:'Estudo de Engenharia', sub:'subárea deixa de existir', tag:'Será extinta', funcs:[
     {id:'estf', name:'Equipe atual · a realocar', cap:0}
@@ -357,9 +358,10 @@ const P0 = [
   {id:'paulo',   name:'Paulo Ragoni',     tags:[], at:'pei'},
   {id:'alberto', name:'Alberto Braz',     tags:['CN'], at:'cn'},
   {id:'huer',    name:'Huericson Vinicius',tags:['CS'], at:'cs'},
-  {id:'davi',    name:'Davi Ferreira',    tags:[], at:'pl1'},
+  {id:'davi',    name:'Davi Soares',    tags:[], at:'pl1'},
   {id:'vini',    name:'Vinicius Mihaillof',tags:[], at:'pl2'},
-  {id:'marcos',  name:'Marcos Paulo',     tags:[], at:'pl3'}
+  {id:'marcos',  name:'Marcos Paulo',     tags:[], at:'pl3'},
+  {id:'marcelly',name:'Marcelly Antunes', tags:[], at:'pl4'}
 ];
 
 /* ---- Pool de pessoas das outras áreas (coluna "AGORA" dos slides de Manutenção e Confiabilidade) ---- */
@@ -411,7 +413,7 @@ const HOT = window.claude && window.claude.hot;
 if (HOT && HOT.data && HOT.data.S && HOT.data.S.people) S = fix(HOT.data.S);
 let hist = [];
 function fix(v){
-  v.people.forEach(p => { const b = P0.find(x => x.id === p.id); if (b) p.carga = b.carga || null; });
+  v.people.forEach(p => { const b = P0.find(x => x.id === p.id); if (b) p.carga = b.carga || null; if (p.id === 'davi' && p.name === 'Davi Ferreira') p.name = 'Davi Soares'; });
   P0.forEach(b => { if (!v.people.some(p => p.id === b.id)) { v.people.push({id:b.id, name:b.name, carga:b.carga || null, tags:b.tags.slice(), src:b.src || null, role:b.role || ''}); v.loc[b.id] = b.at; } });
   return v;
 }
@@ -454,7 +456,7 @@ const ANTES = [
   {label:'Estudos de Engenharia', ppl:[['Rafael Marinho','Eng. de Projeto','rafael','T'],['TBD','Eng. de Projeto',null,'T'],['Everton Francioni','Eng. de Projeto','everton','T']]},
   {label:'Suporte / Materiais / Compras', ppl:[['Augusto Ferraz','Analista de Projetos',null,'T']]},
   {label:'Execução de Projetos (Construção)', ppl:[['Alberto Braz','Eng. de Construção · ABL','alberto']]},
-  {label:'Planejamento de Projetos e Grandes Intervenções', ppl:[['Marcelly Antunes','Eng. Planej. de Projetos',null],['Davi Soares','Eng. Planej. de Projetos','davi'],['Marcos Paulo','Eng. Planej. Integrado','marcos']]}
+  {label:'Planejamento de Projetos e Grandes Intervenções', ppl:[['Marcelly Antunes','Eng. Planej. de Projetos','marcelly'],['Davi Soares','Eng. Planej. de Projetos','davi'],['Marcos Paulo','Eng. Planej. Integrado','marcos']]}
 ];
 const ANTES_N = ANTES.reduce((s, g) => s + g.ppl.length, 0);
 let baOpen = false;
