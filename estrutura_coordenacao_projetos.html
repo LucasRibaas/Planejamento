@@ -143,6 +143,11 @@ main{padding:18px var(--gutter) 10px}
 .tag.loc{background:var(--warn-bg);color:var(--warn)}
 .pc-k{margin-top:4px;font-size:11.5px;color:var(--ink-2);font-weight:300}
 .pc-k b{font-weight:600;color:var(--navy)}
+.mx{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.mx .m{font-size:10.5px;background:var(--ac-soft);color:var(--ink-2);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.mx .m.cart{background:var(--good-bg);color:var(--good);font-weight:600}
+.mx .m.fora{background:var(--bad-bg);color:var(--bad)}
+.mx .m.ums{background:#D9EDF1;color:var(--teal)}
 .pc-x{position:absolute;top:3px;right:4px;border:0;background:transparent;color:#9AA7B8;font-size:15px;line-height:1;cursor:pointer;opacity:0;padding:2px 4px;border-radius:4px}
 .pc:hover .pc-x{opacity:1}
 .pc-x:hover{color:var(--bad);background:var(--bad-bg)}
@@ -236,7 +241,7 @@ footer{padding:6px var(--gutter) 40px;color:var(--muted);font-size:12px;font-wei
     <span><b>DES</b> = Desenvolvimento · <b>OP</b> = Operação (conforme o quadro)</span>
     <span><b>UMS</b> = alocada na UMS</span><span>A cor do cartão acompanha a célula onde a pessoa está</span><span><b>T</b> = terceiro / consultor</span>
     <span><b>CN / CS</b> = Construção Norte / Sul (conforme o quadro)</span>
-    <span>Carteira = projetos da carteira CAPEX 2027 do plano de trabalho; acompanha a pessoa quando ela muda de cluster</span>
+    <span>Os números de cada pessoa vêm do portfólio do plano de trabalho e acompanham a pessoa quando ela muda de cluster</span>
   </div>
 </main>
 <footer id="foot"></footer>
@@ -249,13 +254,14 @@ footer{padding:6px var(--gutter) 40px;color:var(--muted);font-size:12px;font-wei
    Carga (projetos e CAPEX da carteira 2027) extraída do "Plano de Trabalho 2027 · Carteira CAPEX Topside".
    Os projetos que estavam com Nicole Risso constam com Leonardo Angelim (de-para do próprio plano).
    ============================================================ */
-const CARGA = {
-  'Mariana Souza':    {proj:6,  capex:7109684,   ativos:['ABL (Forte)']},
-  'Alice dos Santos': {proj:2,  capex:1730180.07, ativos:['ABL (Forte)']},
-  'Lenon Reis':       {proj:9,  capex:13834587.9, ativos:['Frade']},
-  'Josimar Mello':    {proj:16, capex:7121948.58, ativos:['FPSO Peregrino','WHP-A']},
-  'Lidiane Fernandes':{proj:8,  capex:2594601.1,  ativos:['Bravo (TBMT)','Polvo A']},
-  'Leonardo Angelim': {proj:14, capex:4370576.02, ativos:['WHP-B','WHP-C','ABL (Forte)']}
+const CARGA = {   /* port = escopos do Portfólio (aba Portfólio 2027) por Eng. Projetos · cart = na carteira (consta no Órion) · si = Sustentação e Incremento · fora = fora da carteira · ums = atividades do Pacote UMS */
+  'Mariana Souza':    {port:9,  cart:2,  cartV:3485810,    si:4, siV:3623874,    fora:3,  ums:2,  umsV:1051699, ativos:['ABL (Forte)']},
+  'Alice dos Santos': {port:13, cart:2,  cartV:1730180.07, si:0, siV:0,          fora:11, ums:12, umsV:3388747, ativos:['ABL (Forte)']},
+  'Lenon Reis':       {port:11, cart:7,  cartV:11949587.9, si:2, siV:1885000,    fora:2,  ums:0,  umsV:0,       ativos:['Frade']},
+  'Josimar Mello':    {port:18, cart:11, cartV:4757947.92, si:5, siV:2364000.66, fora:2,  ums:0,  umsV:0,       ativos:['FPSO Peregrino','WHP-A']},
+  'Lidiane Fernandes':{port:8,  cart:8,  cartV:2594601.1,  si:0, siV:0,          fora:0,  ums:0,  umsV:0,       ativos:['Bravo (TBMT)','Polvo A']},
+  'Leonardo Angelim': {port:26, cart:5,  cartV:1254158.54, si:9, siV:3116417.48, fora:12, ums:0,  umsV:0,       ativos:['ABL (Forte)','WHP-B','WHP-C']},
+  'Rafael Marinho':   {port:0,  cart:0,  cartV:0,          si:0, siV:0,          fora:0,  ums:3,  umsV:169272,  ativos:['ABL (Forte)']}
 };
 
 const ICONS = {
@@ -309,7 +315,7 @@ const P0 = [
   {id:'josimar', name:'Josimar Soares',   carga:'Josimar Mello',     tags:['DES+OP'],       at:'sul'},
   {id:'lidiane', name:'Lidiane Fernandes',carga:'Lidiane Fernandes', tags:['DES+OP'],       at:'sul'},
   {id:'angelim', name:'Leonardo Angelim', carga:'Leonardo Angelim',  tags:['OP'],           at:'sul'},
-  {id:'rafael',  name:'Rafael Marinho',   tags:[], at:'estf'},
+  {id:'rafael',  name:'Rafael Marinho',   carga:'Rafael Marinho', tags:[], at:'estf'},
   {id:'everton', name:'Everton Francioni',tags:[], at:'estf'},
   {id:'marim',   name:'Felipe Marim',     tags:[], at:'estf'},
   {id:'villela', name:'Luis Villela',     tags:[], at:'estf'},
@@ -364,9 +370,10 @@ const initial = () => ({
 });
 let S = load();
 const HOT = window.claude && window.claude.hot;
-if (HOT && HOT.data && HOT.data.S && HOT.data.S.people) S = HOT.data.S;
+if (HOT && HOT.data && HOT.data.S && HOT.data.S.people) S = fix(HOT.data.S);
 let hist = [];
-function load(){ try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.people && v.loc) return v; } catch(e){} return initial(); }
+function fix(v){ v.people.forEach(p => { const b = P0.find(x => x.id === p.id); if (b) p.carga = b.carga || null; }); return v; }
+function load(){ try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.people && v.loc) return fix(v); } catch(e){} return initial(); }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} if (HOT && HOT.snapshot) HOT.snapshot(() => ({S})); }
 function commit(fn){ hist.push(JSON.stringify(S)); if (hist.length > 60) hist.shift(); fn(); save(); render(); }
 
@@ -402,9 +409,9 @@ let pick = null;   /* seleção por clique: {k:'p'|'a', id} */
 let drag = null;   /* arraste em curso */
 
 function totals(fid){
-  let proj = 0, capex = 0, at = new Set();
-  members(fid).forEach(p => { const c = carga(p); if (c) { proj += c.proj; capex += c.capex; c.ativos.forEach(a => at.add(a)); } });
-  return {proj, capex, ativos:[...at]};
+  const t = {port:0, cart:0, cartV:0, si:0, siV:0, fora:0, ums:0, umsV:0}, at = new Set();
+  members(fid).forEach(p => { const c = carga(p); if (c) { Object.keys(t).forEach(k => t[k] += c[k]); c.ativos.forEach(a => at.add(a)); } });
+  t.ativos = [...at]; return t;
 }
 
 function cardHTML(p, fid){
@@ -420,7 +427,8 @@ function cardHTML(p, fid){
       <div class="pc-n">${esc(p.name)}</div>
       ${p.role ? `<div class="pc-k role">${esc(p.role)}</div>` : ''}
       ${(p.tags.length || (p.src && !mini)) ? `<div class="tags">${p.tags.map(t => `<span class="tag ${tagCls(t)}"${t === 'T' ? ' title="Terceiro / consultor"' : ''}>${esc(t)}</span>`).join('')}${p.src && !mini ? `<span class="tag from" title="Veio de outra área">de ${esc(SRC[p.src].short)}</span>` : ''}</div>` : ''}
-      ${c ? `<div class="pc-k num"><b>${c.proj}</b> projetos · <b>${usd(c.capex)}</b></div>` : ''}
+      ${c ? `<div class="pc-k num">${c.port ? `<b>${c.port}</b> projetos no portfólio` : 'Sem projetos no portfólio'}</div>
+      <div class="mx num">${c.cart ? `<span class="m cart" title="Constam no Órion (CAPEX na carteira): ${usd(c.cartV)}">Carteira ${c.cart} · ${usd(c.cartV)}</span>` : ''}${c.si ? `<span class="m" title="Sustentação e Incremento (fora do total de CAPEX): ${usd(c.siV)}">S&amp;I ${c.si}</span>` : ''}${c.fora ? `<span class="m fora" title="Escopos do portfólio fora da carteira">Fora ${c.fora}</span>` : ''}${c.ums ? `<span class="m ums" title="Atividades do Pacote UMS (sem CAPEX no Órion): ${usd(c.umsV)}">UMS ${c.ums}</span>` : ''}</div>` : ''}
       ${ats.length ? `<div class="ats">${ats.map(a => atHTML(a)).join('')}</div>` : ''}
     </div>
     <button class="pc-x ed" data-ren="${p.id}" type="button" title="Renomear" aria-label="Renomear ${esc(p.name)}">✎</button>
@@ -449,7 +457,7 @@ function funcHTML(f){
       ${resizable ? `<span class="cap"><button type="button" data-cap="${f.id}" data-d="-1" title="Remover vaga" aria-label="Remover vaga">−</button><button type="button" data-cap="${f.id}" data-d="1" title="Abrir vaga" aria-label="Abrir vaga">+</button></span>` : ''}
     </div>
     <div class="fz-b">${m.map(p => cardHTML(p, f.id)).join('')}${vagas}</div>
-    ${t ? `<div class="fz-m num"><span><b>${t.proj}</b> projetos</span><span><b>${usd(t.capex)}</b> CAPEX</span></div>${t.ativos.length ? `<div class="fz-ativos">Ativos: ${esc(t.ativos.join(' · '))}</div>` : ''}` : ''}
+    ${t ? `<div class="fz-m num"><span><b>${t.port}</b> projetos no portfólio</span><span><b>${t.cart}</b> na carteira · <b>${usd(t.cartV)}</b></span>${t.si ? `<span>S&amp;I <b>${t.si}</b> · ${usd(t.siV)}</span>` : ''}${t.fora ? `<span>Fora <b>${t.fora}</b></span>` : ''}${t.ums ? `<span>UMS <b>${t.ums}</b> · ${usd(t.umsV)}</span>` : ''}</div>${t.ativos.length ? `<div class="fz-ativos">Ativos: ${esc(t.ativos.join(' · '))}</div>` : ''}` : ''}
   </div>`;
 }
 
@@ -491,7 +499,7 @@ $('q').addEventListener('input', applyFilter);
 function render(){
   let vagas = 0, exc = 0;
   Object.values(FUNCS).forEach(f => { const cap = capOf(f); if (cap > 0) { const n = members(f.id).length; if (n < cap) vagas += cap - n; if (n > cap) exc += n - cap; } });
-  const tn = totals('norte'), ts = totals('sul'), tt = tn.capex + ts.capex || 1;
+  const tn = totals('norte'), ts = totals('sul'), tt = tn.cartV + ts.cartV || 1;
   const nEst = members('estf').length, nPool = members('pool').length;
   const CN = AREAS[0].funcs[0].cell.ac, CS = AREAS[0].funcs[1].cell.ac;
   const inside = AREAS.filter(a => a.id !== 'pool' && !a.src), pool = AREAS.find(a => a.id === 'pool'), srcAreas = AREAS.filter(a => a.src);
@@ -507,9 +515,9 @@ function render(){
           <div class="st ${vagas ? 'warn' : 'good'}"><span>Vagas abertas</span><b>${vagas}</b></div>
           <div class="st ${exc ? 'bad' : 'good'}"><span>Excesso</span><b>${exc}</b></div>
           <div class="st" title="Pessoas do pool de outras áreas já alocadas na estrutura"><span>De outras áreas</span><b>${nVindos}</b></div>
-          <div class="st wide"><span>Carteira CAPEX 2027 · Norte × Sul</span>
-            <div class="bal"><i style="width:${tn.capex/tt*100}%;background:${CN}"></i><i style="width:${ts.capex/tt*100}%;background:${CS}"></i></div>
-            <div class="bal-l"><span><i class="dt" style="background:${CN}"></i>Norte <b>${usd(tn.capex)}</b> · ${tn.proj} proj.</span><span><i class="dt" style="background:${CS}"></i>Sul <b>${usd(ts.capex)}</b> · ${ts.proj} proj.</span></div></div>
+          <div class="st wide"><span title="CAPEX na carteira (consta no Órion, sem Sustentação/Incremento e sem Pacote UMS) · nº de projetos = escopos do portfólio">Carteira CAPEX 2027 · Norte × Sul</span>
+            <div class="bal"><i style="width:${tn.cartV/tt*100}%;background:${CN}"></i><i style="width:${ts.cartV/tt*100}%;background:${CS}"></i></div>
+            <div class="bal-l"><span><i class="dt" style="background:${CN}"></i>Norte <b>${usd(tn.cartV)}</b> · ${tn.port} proj.</span><span><i class="dt" style="background:${CS}"></i>Sul <b>${usd(ts.cartV)}</b> · ${ts.port} proj.</span></div></div>
         </div>
       </div>
       <div class="coord-b">${inside.map(cellHTML).join('')}</div>
@@ -523,7 +531,7 @@ function render(){
   if (pick) { const nm = pick.k === 'p' ? personOf(pick.id).name : ATTR.find(a => a.id === pick.id).name;
     $('selT').textContent = pick.k === 'p' ? `Movendo ${nm} — clique na função de destino` : `Atribuindo "${nm}" — clique no cartão da pessoa (ou na bandeja para liberar)`; sl.classList.add('on'); }
   else sl.classList.remove('on');
-  $('foot').innerHTML = `As alterações ficam salvas neste navegador. Carga por pessoa: projetos na carteira (Órion + Sustentação/Incremento) do <b>Plano de Trabalho 2027 · Carteira CAPEX Topside</b>; os projetos de Nicole Risso constam com Leonardo Angelim, como no plano. No plano, Alice Silva consta como Alice dos Santos e Josimar Soares como Josimar Mello (mesmas pessoas).`;
+  $('foot').innerHTML = `As alterações ficam salvas neste navegador. Projetos por pessoa = escopos do <b>Portfólio de Projetos Topside</b> (aba Portfólio 2027) por Eng. Projetos, como no <b>Plano de Trabalho 2027 · Carteira CAPEX</b>. <b>Carteira</b> = consta no Órion (CAPEX); <b>S&amp;I</b> = Sustentação e Incremento, fora do total de CAPEX; <b>Fora</b> = fora da carteira; <b>UMS</b> = atividades do Pacote UMS (fora do portfólio e do Órion). Os projetos de Nicole Risso constam com Leonardo Angelim, como no plano. No plano, Alice Silva consta como Alice dos Santos e Josimar Soares como Josimar Mello (mesmas pessoas).`;
 }
 
 /* ============================================================ ações */
@@ -618,7 +626,7 @@ $('bCopy').onclick = () => {
     if (a.src) return;
     L.push(a.title.toUpperCase() + (a.tag ? ` (${a.tag.toLowerCase()})` : ''));
     a.funcs.forEach(f => { const F = FUNCS[f.id], m = members(f.id), cap = capOf(F), t = a.id === 'clu' ? totals(f.id) : null;
-      L.push(`  ${F.name}${F.sub ? ' (' + F.sub + ')' : ''}${cap ? ` [${m.length}/${cap}]` : ''}${t ? ` — ${t.proj} projetos · ${usd(t.capex)}` : ''}`);
+      L.push(`  ${F.name}${F.sub ? ' (' + F.sub + ')' : ''}${cap ? ` [${m.length}/${cap}]` : ''}${t ? ` — ${t.port} projetos no portfólio · carteira ${t.cart} (${usd(t.cartV)}) · S&I ${t.si} · fora ${t.fora} · UMS ${t.ums}` : ''}`);
       m.forEach(p => L.push('    - ' + p.name + (p.tags.length ? ' (' + p.tags.join(', ') + ')' : '')));
       for (let i = m.length; i < cap; i++) L.push('    - [vaga em aberto]'); });
     if (a.tray) { L.push('  Atribuições de gestão'); ATTR.forEach(x => { const p = S.attr[x.id] && personOf(S.attr[x.id]); L.push(`    - ${x.name}: ${p ? p.name : 'sem responsável'}`); }); }
