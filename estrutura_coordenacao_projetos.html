@@ -195,6 +195,18 @@ main{padding:18px var(--gutter) 10px}
 .ba-b b{font-size:14px;font-weight:600;color:var(--navy);min-width:14px}
 .ba-b .vg{font-size:11px;color:var(--warn);background:var(--warn-bg);border-radius:999px;padding:1px 8px;white-space:nowrap}
 .ba-b .nt{font-size:11px;color:var(--muted);white-space:nowrap}
+.ba-b[data-r]{cursor:help;border-radius:8px;padding:2px 4px;margin:-2px -4px;outline-offset:0}
+.ba-b[data-r]:hover,.ba-b[data-r]:focus-visible{background:var(--c1-100)}
+.tip{position:fixed;z-index:120;pointer-events:none;background:var(--navy-900);color:#fff;border-radius:10px;padding:10px 13px;font-size:12.5px;line-height:1.4;max-width:400px;box-shadow:0 10px 30px rgb(6 21 41/.35);opacity:0;transition:opacity .1s}
+.tip.on{opacity:1}
+.tip h4{margin:0 0 5px;font-size:13px;font-weight:600;color:var(--c1)}
+.tip ul{margin:0;padding-left:16px}
+.tip li{margin:2px 0}
+.tip li b{font-weight:600}
+.tip li.v{color:#FFC76B;list-style:none;margin-left:-16px}
+.tip .o{color:#FFC76B} .tip .s{color:#FF9B91}
+.tip .sec{margin-top:8px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#9FB3CC}
+.tip p{margin:2px 0 0;color:#DCE8F3;font-weight:300}
 .ba-dl{font-size:12.5px;font-weight:600;text-align:right}
 .ba-dl.up{color:var(--good)} .ba-dl.dn{color:var(--warn)} .ba-dl.z{color:var(--muted)}
 .ba-who{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
@@ -279,6 +291,7 @@ footer{padding:6px var(--gutter) 40px;color:var(--muted);font-size:12px;font-wei
   </div>
 </main>
 <footer id="foot"></footer>
+<div class="tip" id="tip" role="tooltip"></div>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="modal-c"><h3 id="mT"></h3><p id="mP"></p><div id="mIn"></div><div class="modal-a"><button class="btn" id="mNo" type="button">Cancelar</button><button class="btn pri" id="mOk" type="button">OK</button></div></div></div>
 
@@ -468,8 +481,40 @@ const ANTES = [
 ];
 const antesN = k => (ANTES.find(g => g.k === k) || {ppl:[]}).ppl.length;
 const ANTES_N = ANTES.reduce((s, g) => s + g.ppl.length, 0);
-let baOpen = false;
+let baOpen = false, BA_ROWS = [];
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ba-who')) baOpen = e.target.open; }, true);
+
+function tipHTML(ri, side){
+  const r = BA_ROWS[ri]; if (!r) return '';
+  const li = []; let head, empty = 'Ninguém.';
+  if (side === 'a') {
+    const g = ANTES.find(x => x.k === r.k), ppl = g ? g.ppl : [];
+    ppl.forEach(([nm, fn, pid, t, out]) => li.push(`<li><b>${esc(nm)}</b> · ${esc(fn)}${t ? ' · <span class="o">terceiro</span>' : ''}${out ? ' · <span class="s">vaga deixa de existir</span>' : ''}</li>`));
+    head = `Antes · ${r.l} · ${ppl.length} ${ppl.length === 1 ? 'pessoa' : 'pessoas'}`; empty = 'Ninguém nesta área na estrutura anterior.';
+  } else {
+    const area = AREAS.find(a => a.id === r.area); let n = 0;
+    area.funcs.forEach(f => {
+      const F = FUNCS[f.id], m = members(f.id); n += m.length;
+      m.forEach(pp => { const c = carga(pp);
+        li.push(`<li><b>${esc(pp.name)}</b> · ${esc(F.name)}${pp.role ? ' · ' + esc(pp.role) : ''}${pp.tags.includes('T') ? ' · <span class="o">terceiro</span>' : ''}${pp.src ? ' · vem de ' + esc(SRC[pp.src].short) : ''}${c ? ` · ${c.n} projetos · ${usd2(c.cartV)}` : ''}</li>`); });
+      const v = capOf(F) - m.length; if (v > 0) li.push(`<li class="v">${v === 1 ? 'Vaga aberta' : v + ' vagas abertas'} · ${esc(F.name)}</li>`);
+    });
+    head = `Depois · ${r.l} · ${n} ${n === 1 ? 'pessoa' : 'pessoas'}${r.ext && n ? ' (ainda em Estudo)' : ''}`; empty = 'Ninguém nesta área na proposta.';
+  }
+  return `<h4>${esc(head)}</h4><ul>${li.join('') || `<li class="v">${empty}</li>`}</ul>${r.obs ? `<div class="sec">Observações</div><p>${esc(r.obs)}</p>` : ''}`;
+}
+(function(){
+  const tip = $('tip');
+  const barOf = e => e.target.closest && e.target.closest('.ba-b[data-r]');
+  const place = (x, y) => { const w = tip.offsetWidth, h = tip.offsetHeight; let L = x + 14, T = y + 16; if (L + w > innerWidth - 8) L = Math.max(8, x - w - 14); if (T + h > innerHeight - 8) T = Math.max(8, y - h - 12); tip.style.left = L + 'px'; tip.style.top = T + 'px'; };
+  const show = (b, x, y) => { tip.innerHTML = tipHTML(+b.dataset.r, b.dataset.s); tip.classList.add('on'); place(x, y); };
+  document.addEventListener('mouseover', e => { const b = barOf(e); if (b) show(b, e.clientX, e.clientY); });
+  document.addEventListener('mousemove', e => { if (tip.classList.contains('on') && barOf(e)) place(e.clientX, e.clientY); });
+  document.addEventListener('mouseout', e => { const b = barOf(e); if (b && !b.contains(e.relatedTarget)) tip.classList.remove('on'); });
+  document.addEventListener('focusin', e => { const b = barOf(e); if (b) { const r = b.getBoundingClientRect(); show(b, r.left + 20, r.bottom - 8); } });
+  document.addEventListener('focusout', e => { if (barOf(e)) tip.classList.remove('on'); });
+  document.addEventListener('click', e => { const b = barOf(e); if (b) show(b, e.clientX, e.clientY); else tip.classList.remove('on'); });
+})();
 
 function baHTML(){
   const NOVAS = ['clu', 'eng', 'con', 'pla', 'sup'];
@@ -477,24 +522,26 @@ function baHTML(){
   const vagasOf = id => AREAS.find(a => a.id === id).funcs.reduce((s, f) => s + Math.max(capOf(FUNCS[f.id]) - members(f.id).length, 0), 0);
   const colorOf = id => (AREAS.find(a => a.id === id) || {}).ac || '#8A97A8';
   const rows = [
-    {l:'Gerenciamento de Projetos', n:'→ Clusters · antes inclui a Nicole (desligada); a vaga dela não entra no novo', a:antesN('ger'), area:'clu'},
-    {l:'Engenharia de Projetos', n:'área nova', a:0, area:'eng'},
-    {l:'Construção', n:'não havia eng. de construção na estrutura anterior', a:0, area:'con'},
-    {l:'Planejamento de Projetos', n:'4 eng. de planejamento (Marcelly em campanha UMS no Forte)', a:antesN('pla'), area:'pla'},
-    {l:'Estudos de Engenharia', n:'subárea deixa de existir · a vaga do Luis Villela também', a:antesN('est'), area:'est', ext:true},
-    {l:'Suporte / Materiais / Compras', n:'mantida na proposta', a:antesN('sup'), area:'sup'}
+    {l:'Gerenciamento de Projetos', k:'ger', n:'→ Clusters · antes inclui a Nicole (desligada); a vaga dela não entra no novo', a:antesN('ger'), area:'clu',
+      obs:'Antes: 7 engenheiros, incluindo a Nicole (desligada). A vaga da Nicole foi perdida e não entra no novo. Depois: os engenheiros ficam nos Clusters Norte e Sul.'},
+    {l:'Engenharia de Projetos', k:'eng', n:'área nova', a:0, area:'eng', obs:'Área nova na estrutura: Eng. Eletricista, Eng. Instrumentista, Eng. Tubulação, Projetista E&I e Projetista Tubulação e Estrutura.'},
+    {l:'Construção', k:'con', n:'não havia eng. de construção na estrutura anterior', a:0, area:'con', obs:'Não havia engenheiro de construção na estrutura anterior de Projetos. Alberto Braz e Huericson vêm da Construção (Manutenção).'},
+    {l:'Planejamento de Projetos', k:'pla', n:'4 eng. de planejamento (Marcelly em campanha UMS no Forte)', a:antesN('pla'), area:'pla', obs:'Eram 4 engenheiros de planejamento: Marcos Paulo, Marcelly, Davi e Vinicius. A Marcelly está alocada temporariamente em campanha UMS em Forte.'},
+    {l:'Estudos de Engenharia', k:'est', n:'subárea deixa de existir · a vaga do Luis Villela também', a:antesN('est'), area:'est', ext:true, obs:'A subárea deixa de existir. A vaga do Luis Villela também deixa de existir. Quem ainda está em Estudo precisa ser realocado.'},
+    {l:'Suporte / Materiais / Compras', k:'sup', n:'mantida na proposta', a:antesN('sup'), area:'sup', obs:'Área mantida na proposta, com Augusto Ferraz (Analista de Projetos, terceiro) e Ed Wilson (Analista de Materiais, terceiro).'}
   ];
+  BA_ROWS = rows;
   const nNov = S.people.filter(p => FUNCS[S.loc[p.id]] && NOVAS.includes(FUNCS[S.loc[p.id]].area)).length;
   const vTot = NOVAS.reduce((s, id) => s + vagasOf(id), 0);
   const D = r => r.area ? inArea(r.area) : 0;
   const max = Math.max(1, ...rows.map(r => Math.max(r.a, D(r))));
   const dl = (v, cls) => `<div class="ba-dl ${cls}">${v}</div>`;
-  const body = rows.map(r => {
+  const body = rows.map((r, ri) => {
     const d = D(r), delta = d - r.a, v = r.area && !r.ext ? vagasOf(r.area) : 0;
     const dCell = r.ext ? dl('extinta', 'z') : !r.area ? dl('−' + r.a, 'dn') : dl(delta > 0 ? '+' + delta : delta < 0 ? '−' + Math.abs(delta) : '0', delta > 0 ? 'up' : delta < 0 ? 'dn' : 'z');
     return `<div class="ba-lb">${esc(r.l)}<small>${esc(r.n)}</small></div>
-      <div class="ba-b"><i class="a" style="width:${r.a / max * 78}%"></i><b class="num">${r.a}</b></div>
-      <div class="ba-b"><i class="${r.ext || !r.area ? 'x' : ''}" style="width:${d / max * 78}%;${r.ext || !r.area ? '' : 'background:' + colorOf(r.area)}"></i><b class="num">${d}</b>${v ? `<span class="vg num">+${v} ${v === 1 ? 'vaga' : 'vagas'}</span>` : ''}${r.ext && d ? `<span class="nt">ainda em Estudo</span>` : ''}</div>
+      <div class="ba-b" data-r="${ri}" data-s="a" tabindex="0"><i class="a" style="width:${r.a / max * 78}%"></i><b class="num">${r.a}</b></div>
+      <div class="ba-b" data-r="${ri}" data-s="d" tabindex="0"><i class="${r.ext || !r.area ? 'x' : ''}" style="width:${d / max * 78}%;${r.ext || !r.area ? '' : 'background:' + colorOf(r.area)}"></i><b class="num">${d}</b>${v ? `<span class="vg num">+${v} ${v === 1 ? 'vaga' : 'vagas'}</span>` : ''}${r.ext && d ? `<span class="nt">ainda em Estudo</span>` : ''}</div>
       ${dCell}`;
   }).join('');
   const delta = nNov - ANTES_N;
@@ -609,6 +656,7 @@ function applyFilter(){
 $('q').addEventListener('input', applyFilter);
 
 function render(){
+  $('tip').classList.remove('on');
   let vagas = 0, exc = 0;
   Object.values(FUNCS).forEach(f => { const cap = capOf(f); if (cap > 0) { const n = members(f.id).length; if (n < cap) vagas += cap - n; if (n > cap) exc += n - cap; } });
   const tn = totals('norte'), ts = totals('sul'), tt = tn.cartV + ts.cartV || 1;
