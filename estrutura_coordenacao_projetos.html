@@ -339,11 +339,10 @@ const AREAS = [
     {id:'cn', name:'Eng. de Construção · Norte', sub:'CN', cap:1},
     {id:'cs', name:'Eng. de Construção · Sul',   sub:'CS', cap:1}
   ]},
-  {id:'pla', cls:'s4', ac:'#12805C', soft:'#E1F4EB', line:'#A9DBC4', title:'Planejamento de Projetos', sub:'4 Eng. de Planejamento de Projetos', funcs:[
+  {id:'pla', cls:'s4', ac:'#12805C', soft:'#E1F4EB', line:'#A9DBC4', title:'Planejamento de Projetos', sub:'3 Eng. de Planejamento de Projetos', funcs:[
     {id:'pl1', name:'Eng. de Planejamento de Projetos', cap:1},
     {id:'pl2', name:'Eng. de Planejamento de Projetos', cap:1},
-    {id:'pl3', name:'Eng. de Planejamento de Projetos', cap:1},
-    {id:'pl4', name:'Eng. de Planejamento de Projetos', cap:1}
+    {id:'pl3', name:'Eng. de Planejamento de Projetos', cap:1}
   ]},
   {id:'sup', cls:'s4', ac:'#B5476B', soft:'#F8E6EE', line:'#E6B7CA', title:'Suporte / Materiais / Compras', sub:'Analista de Projetos e de Materiais', funcs:[
     {id:'sup1', name:'Analista de Projetos', cap:1},
@@ -379,7 +378,6 @@ const P0 = [
   {id:'davi',    name:'Davi Soares',    tags:[], at:'pl1'},
   {id:'vini',    name:'Vinicius Mihaillof',tags:[], at:'pl2'},
   {id:'marcos',  name:'Marcos Paulo',     tags:[], at:'pl3'},
-  {id:'marcelly',name:'Marcelly Antunes', role:'Campanha UMS · Forte (temporário)', tags:['UMS'], at:'pl4'},
   {id:'augusto', name:'Augusto Ferraz',   role:'Analista de Projetos', tags:['T'], at:'sup1'},
   {id:'ed',      name:'Ed Wilson',        role:'Analista de Materiais', tags:['T'], at:'sup2'}
 ];
@@ -433,6 +431,8 @@ const HOT = window.claude && window.claude.hot;
 if (HOT && HOT.data && HOT.data.S && HOT.data.S.people) S = fix(HOT.data.S);
 let hist = [];
 function fix(v){
+  const REMOVIDAS = ['marcelly'];
+  v.people = v.people.filter(p => !REMOVIDAS.includes(p.id)); REMOVIDAS.forEach(id => { delete v.loc[id]; });
   v.people.forEach(p => { const b = P0.find(x => x.id === p.id); if (b) { p.carga = b.carga || null; if (b.role !== undefined) p.role = b.role; p.tags = b.tags.slice(); } if (p.id === 'davi' && p.name === 'Davi Ferreira') p.name = 'Davi Soares'; });
   Object.keys(v.loc).forEach(id => { if (!FUNCS[v.loc[id]]) v.loc[id] = 'pool'; });
   P0.forEach(b => { if (!v.people.some(p => p.id === b.id)) { v.people.push({id:b.id, name:b.name, carga:b.carga || null, tags:b.tags.slice(), src:b.src || null, role:b.role || ''}); v.loc[b.id] = b.at; } });
@@ -473,10 +473,10 @@ function ask(o){
 const ANTES = [
   {k:'ger', label:'Gerenciamento de Projetos', ppl:[['Mariana Souza','Eng. de Projetos','mariana'],['Alice dos Santos','Eng. de Projetos','alice'],['Lenon Reis','Eng. de Projetos','lenon'],
     ['Lidiane Fernandes','Eng. de Projetos','lidiane'],['Josimar Mello','Eng. de Projetos','josimar'],['Leonardo Angelim','Eng. de Projetos','angelim'],
-    ['Nicole Risso','Eng. de Projetos (desligada)',null,'','out']]},
-  {k:'est', label:'Estudos de Engenharia', ppl:[['Rafael Marinho','Eng. de Projeto','rafael','T'],['TBD','Eng. de Projeto',null,'T'],['Everton Francioni','Eng. de Projeto','everton','T'],['Luis Villela','Eng. de Projeto (a vaga deixa de existir)','villela','','out']]},
+    ['Nicole Risso','Eng. de Projetos (desligada)',null,'','out','vaga perdida · não entra no novo']]},
+  {k:'est', label:'Estudos de Engenharia', ppl:[['Rafael Marinho','Eng. de Projeto','rafael','T'],['TBD','Eng. de Projeto',null,'T'],['Everton Francioni','Eng. de Projeto','everton','T'],['Luis Villela','Eng. de Projeto (a vaga deixa de existir)','villela','','out','vaga deixa de existir']]},
   {k:'sup', label:'Suporte / Materiais / Compras', ppl:[['Augusto Ferraz','Analista de Projetos','augusto','T'],['Ed Wilson','Analista de Materiais','ed','T']]},
-  {k:'pla', label:'Planejamento de Projetos', ppl:[['Marcos Paulo','Eng. Planej. Integrado','marcos'],['Marcelly Antunes','Eng. Planej. de Projetos · campanha UMS Forte (temporário)','marcelly'],
+  {k:'pla', label:'Planejamento de Projetos', ppl:[['Marcos Paulo','Eng. Planej. Integrado','marcos'],['Marcelly Antunes','Eng. Planej. de Projetos · campanha UMS Forte (temporário)',null,'','out','não entra no novo'],
     ['Davi Soares','Eng. Planej. de Projetos','davi'],['Vinicius Mihaillof','Eng. Planej. de Projetos','vini']]}
 ];
 const antesN = k => (ANTES.find(g => g.k === k) || {ppl:[]}).ppl.length;
@@ -489,7 +489,7 @@ function tipHTML(ri, side){
   const li = []; let head, empty = 'Ninguém.';
   if (side === 'a') {
     const g = ANTES.find(x => x.k === r.k), ppl = g ? g.ppl : [];
-    ppl.forEach(([nm, fn, pid, t, out]) => li.push(`<li><b>${esc(nm)}</b> · ${esc(fn)}${t ? ' · <span class="o">terceiro</span>' : ''}${out ? ' · <span class="s">vaga deixa de existir</span>' : ''}</li>`));
+    ppl.forEach(([nm, fn, pid, t, out, note]) => li.push(`<li><b>${esc(nm)}</b> · ${esc(fn)}${t ? ' · <span class="o">terceiro</span>' : ''}${out ? ' · <span class="s">' + esc(note || 'vaga deixa de existir') + '</span>' : ''}</li>`));
     head = `Antes · ${r.l} · ${ppl.length} ${ppl.length === 1 ? 'pessoa' : 'pessoas'}`; empty = 'Ninguém nesta área na estrutura anterior.';
   } else {
     const area = AREAS.find(a => a.id === r.area) || {funcs:[]}; let n = 0;
@@ -527,7 +527,7 @@ function baHTML(){
       obs:'Antes: 7 engenheiros, incluindo a Nicole (desligada). A vaga da Nicole foi perdida e não entra no novo. Depois: os engenheiros ficam nos Clusters Norte e Sul.'},
     {l:'Engenharia de Projetos', k:'eng', n:'área nova · 5 vagas previstas', a:0, area:'eng', obs:'Área nova com 5 vagas: 1 Eng. Eletricista, 1 Eng. Instrumentista, 1 Eng. Tubulação, 1 Projetista E&I e 1 Projetista Tubulação e Estrutura.'},
     {l:'Construção', k:'con', n:'não havia eng. de construção na estrutura anterior', a:0, area:'con', obs:'Não havia engenheiro de construção na estrutura anterior de Projetos. Alberto Braz e Huericson vêm da Construção (Manutenção).'},
-    {l:'Planejamento de Projetos', k:'pla', n:'4 eng. de planejamento (Marcelly em campanha UMS no Forte)', a:antesN('pla'), area:'pla', obs:'Eram 4 engenheiros de planejamento: Marcos Paulo, Marcelly, Davi e Vinicius. A Marcelly está alocada temporariamente em campanha UMS em Forte.'},
+    {l:'Planejamento de Projetos', k:'pla', n:'4 eng. de planejamento · a Marcelly (campanha UMS no Forte) não entra no novo', a:antesN('pla'), area:'pla', obs:'Eram 4 engenheiros de planejamento: Marcos Paulo, Marcelly, Davi e Vinicius. A Marcelly estava alocada temporariamente em campanha UMS em Forte e não entra no novo. No novo ficam 3.'},
     {l:'Estudos de Engenharia', k:'est', n:'área deixa de existir · sem vaga no novo layout', a:antesN('est'), area:null, ext:true, obs:'A área deixa de existir no novo layout, sem nenhuma vaga. A vaga do Luis Villela também deixa de existir. As pessoas ficam em Sem alocação até serem realocadas ou desligadas da estrutura.'},
     {l:'Suporte / Materiais / Compras', k:'sup', n:'mantida na proposta', a:antesN('sup'), area:'sup', obs:'Área mantida na proposta, com Augusto Ferraz (Analista de Projetos, terceiro) e Ed Wilson (Analista de Materiais, terceiro).'}
   ];
@@ -548,8 +548,8 @@ function baHTML(){
   const delta = nNov - ANTES_N;
   /* quem é quem */
   let semLugar = 0;
-  const who = ANTES.map(g => `<div><h5>${esc(g.label)} · ${g.ppl.length}</h5>${g.ppl.map(([nm, fn, pid, t, out]) => {
-    if (out && !(pid && S.loc[pid] && FUNCS[S.loc[pid]] && NOVAS.includes(FUNCS[S.loc[pid]].area))) return `<div class="p"><b>${esc(nm)}</b> <span>· ${esc(fn)}</span><em style="color:var(--muted)">${pid ? 'vaga deixa de existir · hoje em Sem alocação' : 'vaga perdida · não entra no novo'}</em></div>`;
+  const who = ANTES.map(g => `<div><h5>${esc(g.label)} · ${g.ppl.length}</h5>${g.ppl.map(([nm, fn, pid, t, out, note]) => {
+    if (out && !(pid && S.loc[pid] && FUNCS[S.loc[pid]] && NOVAS.includes(FUNCS[S.loc[pid]].area))) return `<div class="p"><b>${esc(nm)}</b> <span>· ${esc(fn)}</span><em style="color:var(--muted)">${pid ? 'vaga deixa de existir · hoje em Sem alocação' : esc(note || 'não entra no novo')}</em></div>`;
     let dest = 'sem lugar na proposta', ok = false;
     if (pid && S.loc[pid]) { const f = FUNCS[S.loc[pid]]; if (f && NOVAS.includes(f.area)) { dest = '→ ' + f.name; ok = true; } else dest = '→ Sem alocação (a área de Estudo deixa de existir)'; }
     if (!ok) semLugar++;
