@@ -174,6 +174,39 @@ main{padding:18px var(--gutter) 10px}
 .resp b.vz{color:var(--warn)}
 
 [hidden]{display:none!important}
+.ba{grid-column:1/-1;background:#fff;border-radius:18px;border:2px solid var(--c2);box-shadow:0 3px 10px rgb(10 34 64/.08);padding:14px 18px 12px}
+.ba-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:8px}
+.ba-h h3{margin:0;font-size:15px;font-weight:600;color:var(--navy)}
+.ba-h small{font-size:12px;color:var(--muted);font-weight:300}
+.ba-tot{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:600;color:var(--navy)}
+.ba-tot .n{font-size:30px;line-height:1}
+.ba-tot .ar{color:var(--muted);font-size:20px}
+.ba-tot .d{font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px}
+.ba-tot .l{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;font-weight:600;margin-bottom:2px}
+.ba-g{display:grid;grid-template-columns:minmax(190px,1.2fr) minmax(0,2fr) minmax(0,2fr) 64px;gap:6px 14px;align-items:center}
+.ba-c{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-bottom:2px}
+.ba-lb{font-size:12.5px;color:var(--ink);font-weight:500;line-height:1.25}
+.ba-lb small{display:block;font-size:11px;color:var(--muted);font-weight:300}
+.ba-b{display:flex;align-items:center;gap:8px;min-width:0}
+.ba-b i{display:block;height:16px;border-radius:5px;min-width:3px;transition:width .25s}
+.ba-b i.a{background:#AEB9C8}
+.ba-b i.x{background:repeating-linear-gradient(135deg,#8A97A8 0 5px,#C4CDD9 5px 10px)}
+.ba-b b{font-size:14px;font-weight:600;color:var(--navy);min-width:14px}
+.ba-b .vg{font-size:11px;color:var(--warn);background:var(--warn-bg);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.ba-b .nt{font-size:11px;color:var(--muted);white-space:nowrap}
+.ba-dl{font-size:12.5px;font-weight:600;text-align:right}
+.ba-dl.up{color:var(--good)} .ba-dl.dn{color:var(--warn)} .ba-dl.z{color:var(--muted)}
+.ba-who{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.ba-who summary{cursor:pointer;font-size:12.5px;color:var(--c2);font-weight:500}
+.ba-who summary b{color:var(--bad)}
+.ba-wg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:10px}
+.ba-wg h5{margin:0 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ba-wg div.p{font-size:12px;line-height:1.35;padding:3px 0;border-bottom:1px dashed var(--line)}
+.ba-wg div.p b{font-weight:600;color:var(--navy)}
+.ba-wg div.p span{color:var(--muted);font-weight:300}
+.ba-wg div.p em{display:block;font-style:normal;font-size:11px;color:var(--good)}
+.ba-wg div.p em.no{color:var(--bad)}
+@media (max-width:820px){.ba-g{grid-template-columns:1fr 1fr}.ba-c.h1,.ba-c.h2,.ba-c.h3{display:none}.ba-lb{grid-column:1/-1;margin-top:6px}.ba-dl{text-align:left}}
 .q{height:34px;border:1px solid var(--line-2);border-radius:8px;padding:0 12px;font:inherit;font-size:12.5px;min-width:230px;background:#fff}
 .pools{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:14px;align-items:start}
 .cell.src{--ac:#4A5A70;--ac-soft:#EDF1F6;--ac-line:#C4CFDC;box-shadow:0 2px 6px rgb(10 34 64/.06)}
@@ -413,6 +446,64 @@ function ask(o){
   });
 }
 
+/* ---- Quadro atual de Projetos (slide "AGORA") ---- [nome, função, id na página, T = terceiro] */
+const ANTES = [
+  {label:'Gerenciamento de Projetos', ppl:[['Alice dos Santos','Eng. de Projetos','alice'],['Mariana Souza','Eng. de Projetos','mariana'],['Lenon Reis','Eng. de Projetos','lenon'],
+    ['Ed Wilson','Analista de Materiais',null,'T'],['Lidiane Fernandes','Eng. de Projetos','lidiane'],['Josimar Mello','Eng. de Projetos','josimar'],
+    ['Leonardo Angelim','Eng. de Projetos','angelim'],['TBD','Eng. de Projetos',null]]},
+  {label:'Estudos de Engenharia', ppl:[['Rafael Marinho','Eng. de Projeto','rafael','T'],['TBD','Eng. de Projeto',null,'T'],['Everton Francioni','Eng. de Projeto','everton','T']]},
+  {label:'Suporte / Materiais / Compras', ppl:[['Augusto Ferraz','Analista de Projetos',null,'T']]},
+  {label:'Execução de Projetos (Construção)', ppl:[['Alberto Braz','Eng. de Construção · ABL','alberto']]},
+  {label:'Planejamento de Projetos e Grandes Intervenções', ppl:[['Marcelly Antunes','Eng. Planej. de Projetos',null],['Davi Soares','Eng. Planej. de Projetos','davi'],['Marcos Paulo','Eng. Planej. Integrado','marcos']]}
+];
+const ANTES_N = ANTES.reduce((s, g) => s + g.ppl.length, 0);
+let baOpen = false;
+document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ba-who')) baOpen = e.target.open; }, true);
+
+function baHTML(){
+  const NOVAS = ['clu', 'eng', 'con', 'pla'];
+  const inArea = id => S.people.filter(p => FUNCS[S.loc[p.id]] && FUNCS[S.loc[p.id]].area === id).length;
+  const vagasOf = id => AREAS.find(a => a.id === id).funcs.reduce((s, f) => s + Math.max(capOf(FUNCS[f.id]) - members(f.id).length, 0), 0);
+  const colorOf = id => (AREAS.find(a => a.id === id) || {}).ac || '#8A97A8';
+  const rows = [
+    {l:'Gerenciamento de Projetos', n:'→ Execução de Projetos · Clusters', a:8, area:'clu'},
+    {l:'Engenharia de Projetos', n:'área nova', a:0, area:'eng'},
+    {l:'Construção', n:'antes: Execução de Projetos (Construção)', a:1, area:'con'},
+    {l:'Planejamento de Projetos', n:'antes: Planej. de Projetos e Grandes Intervenções', a:3, area:'pla'},
+    {l:'Estudos de Engenharia', n:'subárea deixa de existir', a:3, area:'est', ext:true},
+    {l:'Suporte / Materiais / Compras', n:'fora da proposta', a:1, area:null}
+  ];
+  const nNov = S.people.filter(p => FUNCS[S.loc[p.id]] && NOVAS.includes(FUNCS[S.loc[p.id]].area)).length;
+  const vTot = NOVAS.reduce((s, id) => s + vagasOf(id), 0);
+  const D = r => r.area ? inArea(r.area) : 0;
+  const max = Math.max(1, ...rows.map(r => Math.max(r.a, D(r))));
+  const dl = (v, cls) => `<div class="ba-dl ${cls}">${v}</div>`;
+  const body = rows.map(r => {
+    const d = D(r), delta = d - r.a, v = r.area && !r.ext ? vagasOf(r.area) : 0;
+    const dCell = r.ext ? dl('extinta', 'z') : !r.area ? dl('−' + r.a, 'dn') : dl(delta > 0 ? '+' + delta : delta < 0 ? '−' + Math.abs(delta) : '0', delta > 0 ? 'up' : delta < 0 ? 'dn' : 'z');
+    return `<div class="ba-lb">${esc(r.l)}<small>${esc(r.n)}</small></div>
+      <div class="ba-b"><i class="a" style="width:${r.a / max * 78}%"></i><b class="num">${r.a}</b></div>
+      <div class="ba-b"><i class="${r.ext || !r.area ? 'x' : ''}" style="width:${d / max * 78}%;${r.ext || !r.area ? '' : 'background:' + colorOf(r.area)}"></i><b class="num">${d}</b>${v ? `<span class="vg num">+${v} ${v === 1 ? 'vaga' : 'vagas'}</span>` : ''}${r.ext && d ? `<span class="nt">ainda em Estudo</span>` : ''}</div>
+      ${dCell}`;
+  }).join('');
+  const delta = nNov - ANTES_N;
+  /* quem é quem */
+  let semLugar = 0;
+  const who = ANTES.map(g => `<div><h5>${esc(g.label)} · ${g.ppl.length}</h5>${g.ppl.map(([nm, fn, pid, t]) => {
+    let dest = 'sem lugar na proposta', ok = false;
+    if (pid && S.loc[pid]) { const f = FUNCS[S.loc[pid]]; if (f && NOVAS.includes(f.area)) { dest = '→ ' + f.name; ok = true; } else if (f && f.id === 'estf') dest = '→ ainda em Estudo de Engenharia (a extinguir)'; else dest = '→ Sem alocação'; }
+    if (!ok) semLugar++;
+    return `<div class="p"><b>${esc(nm)}</b>${t ? ' <span class="tag t">T</span>' : ''} <span>· ${esc(fn)}</span><em class="${ok ? '' : 'no'}">${esc(dest)}</em></div>`;
+  }).join('')}</div>`).join('');
+  return `<section class="ba">
+    <div class="ba-h"><h3>Antes × Depois · número de pessoas</h3><small>Antes = quadro atual de Projetos (slide “Agora”) · Depois = proposta, atualiza ao arrastar</small>
+      <div class="ba-tot"><div><span class="l">Antes</span><span class="n num">${ANTES_N}</span></div><span class="ar">→</span><div><span class="l">Depois</span><span class="n num">${nNov}</span></div>
+        <span class="d num" style="background:${delta < 0 ? 'var(--warn-bg)' : delta > 0 ? 'var(--good-bg)' : 'var(--c2-100)'};color:${delta < 0 ? 'var(--warn)' : delta > 0 ? 'var(--good)' : 'var(--c2)'}">${delta > 0 ? '+' + delta : delta < 0 ? '−' + Math.abs(delta) : '0'}${vTot ? ` · +${vTot} ${vTot === 1 ? 'vaga' : 'vagas'}` : ''}</span></div></div>
+    <div class="ba-g"><div class="ba-c h1">Área</div><div class="ba-c h2">Antes</div><div class="ba-c h3">Depois</div><div class="ba-c">Δ</div>${body}</div>
+    <details class="ba-who"${baOpen ? ' open' : ''}><summary>Quem é quem no quadro atual (${ANTES_N}) · <b>${semLugar}</b> ainda fora das novas caixas</summary><div class="ba-wg">${who}</div></details>
+  </section>`;
+}
+
 /* ============================================================ render */
 let pick = null;   /* seleção por clique: {k:'p'|'a', id} */
 let drag = null;   /* arraste em curso */
@@ -531,7 +622,7 @@ function render(){
             <div class="bal-l"><span><i class="dt" style="background:${CN}"></i>Norte <b>${usd2(tn.cartV)}</b> · ${tn.n} proj.</span><span><i class="dt" style="background:${CS}"></i>Sul <b>${usd2(ts.cartV)}</b> · ${ts.n} proj.</span></div></div>
         </div>
       </div>
-      <div class="coord-b">${inside.map(cellHTML).join('')}</div>
+      <div class="coord-b">${baHTML()}${inside.map(cellHTML).join('')}</div>
     </div>
     <div class="outside"><div class="outside-l">Fora da coordenação</div>${cellHTML(pool)}</div>
     <div class="outside"><div class="outside-l">Pool de pessoas das outras áreas (Manutenção e Confiabilidade) · arraste para uma função acima para avaliar · volta só para a área de origem</div><div class="pools">${srcAreas.map(cellHTML).join('')}</div></div>`;
